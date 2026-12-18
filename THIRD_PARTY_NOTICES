@@ -1,0 +1,153 @@
+THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
+
+LooMiner incorporates or statically links against open-source specifications,
+cryptographic libraries, and runtime SDKs, and uses clean-room build tooling as
+described below. Their respective licenses and attributions are provided here.
+
+================================================================================
+1. Mercatura-Core / Bitcoin Core (MIT License) — `mca`
+================================================================================
+MercaHash V2 algorithm specification, reference test vectors, and Bitcoin-style
+SHA-256d / Stratum V1 block header serialization conventions derive from:
+- `https://github.com/Mercatura-Official/Mercatura-Core` (`d4e3eb02ba8af967316b988fa8024e516b593997`, MIT)
+- `https://github.com/bitcoin/bitcoin` (tag `v28.1` / `32efe850438ef22e2de39e562af557872a402c31`, MIT)
+
+Copyright (c) 2009-2026 The Bitcoin Core developers
+Copyright (c) 2024-2026 The Mercatura Core developers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+2. OpenSSL 3.5.10 Static Libraries (Apache License 2.0)
+================================================================================
+LooMiner statically links against OpenSSL 3.5.10 (`https://github.com/openssl/openssl`,
+tag `openssl-3.5.10` / `938b2b47eb2a7c2d12fd0f23aa14b560249883ca`; `libssl.a` and
+`libcrypto.a`, zero runtime `libssl.so` or `libcrypto.so` dependency) for hardened
+TLS 1.2+ and TLS 1.3 (`X25519MLKEM768` post-quantum key exchange and ALPN)
+Stratum transport, certificate chain verification, and hostname/IP SAN validation.
+
+Copyright (c) 1998-2026 The OpenSSL Project Authors. All rights reserved.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+this file except in compliance with the License. You may obtain a copy of the
+License at:
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied. See the License for the
+specific language governing permissions and limitations under the License.
+
+================================================================================
+3. NVIDIA CUDA Runtime & NVML
+================================================================================
+LooMiner is compiled with the NVIDIA CUDA Toolkit 12.4 static runtime library
+(`libcudart_static`) targeting NVIDIA Volta (`sm_70`) GPUs and optionally loads
+the installed NVIDIA CUDA driver (`libcuda.so.1`) and NVIDIA Management Library
+(`libnvidia-ml.so.1`) via `dlopen` at runtime for module loading, GPU
+temperature, power, fan, and clock telemetry.
+
+NVIDIA CUDA Toolkit and NVML are subject to the NVIDIA CUDA Toolkit End User
+License Agreement (https://docs.nvidia.com/cuda/eula/index.html).
+
+================================================================================
+4. Compute Substrate & CSD Stratum Wire Interoperability — `sha256d_csd`
+================================================================================
+LooMiner's `sha256d_csd` clean-room PoW verifier and Stratum V1 client derive
+strictly from public protocol specifications and mainnet block-header vectors
+(zero third-party source code copied or incorporated):
+- `https://github.com/dangraagu/compute-substrate` (`5c2c7d74de5e872bccedda6323396d40ee58c54b`, `v0.1.0`; no upstream LICENSE file published — clean-room 84-byte SHA-256d block-header layout & public mainnet vectors only)
+- `https://github.com/dangraagu/CSD-Mining-pool-public` (`e5e360b0f32676b9c3cb4c99b3dc382a79afcbc6`, `v0.2.3`, SPDX `PolyForm-Perimeter-1.0.0`; public Stratum V1 JSON-RPC wire format interoperability only)
+
+================================================================================
+5. Quantus QPoW, Poseidon2-Goldilocks & Stratum References — `quantus`
+================================================================================
+LooMiner's `quantus` QPoW implementation derives from the following public
+open-source specifications and reference implementations:
+- `https://github.com/Quantus-Network/chain` (`2415b81dff11033dbdaeef1a37e7a572cb58282c`, `qpow-math`, MIT / MIT-0)
+- `https://github.com/Quantus-Network/qp-poseidon` (`871e113f5de0fc1bbbd332bfd458bd8e4fa2b90a`, `v3.1.0`, MIT / MIT-0)
+- `https://github.com/Plonky3/Plonky3` (`0d803737b681774186cd283b1fd2d8e493655c82`, Goldilocks Poseidon2 reference, MIT OR Apache-2.0)
+- `https://github.com/Quantus-Network/quantus-miner` (`003cfbd40dff34a0e26c11730189928c8011ad6b`, `v4.2.1`, `crates/pow-core`, Apache-2.0)
+- `https://git.lair.cafe/blackbeard/miner` (Goldilocks `2^64 mod p = 2^32 - 1` CUDA reduction idiom note, Apache-2.0)
+- `https://github.com/mining-pool/not-only-mining-pool` (`528ce507d9882db633281460de4e84a424cefc15`, Quantus Stratum wire format, MIT)
+
+MIT / MIT-0 / Apache-2.0 License text applies per the respective upstream
+components (`https://www.apache.org/licenses/LICENSE-2.0`).
+
+================================================================================
+6. Cryptix OX8 / CryptixHash v2 References — `cryptix_ox8`
+================================================================================
+LooMiner's `cryptix_ox8` clean-room CPU/GPU PoW implementation, Stratum V1 wire
+client, and test vectors derive from the following public open-source references:
+- `https://github.com/cryptix-network/rusty-cryptix` (`69dc0af8ece3b0020c9238f8d550e155850657cb`, ISC License)
+- `https://github.com/cryptix-network/cryptix-stratum-bridge-v3` (`dc86dbb079f81f25812a304321e34168cc945887`, MIT License)
+- `https://github.com/cryptix-network/cryptixhash-v2` (`51f37336c0cf15b8a5072e753e32ec1bb34c97b0`, MIT License per upstream README.md)
+
+ISC License (`rusty-cryptix`):
+Copyright (c) 2022-2024 Cryptix developers
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.
+
+MIT License (`cryptix-stratum-bridge-v3`, `cryptixhash-v2`):
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+the MIT-licensed reference materials, subject to standard MIT attribution and
+"AS IS" disclaimer terms.
+
+================================================================================
+7. Tenrai Technologies Specifications & Conformance Vectors — `tenq`
+================================================================================
+LooMiner's TenQ (`tenq`) PoW implementation, TCC-0007 Stratum V1 client, Bech32m
+address/reward-lock verifier, standby/empty-burst wire extensions, and conformance
+test vectors derive strictly from the public Apache-2.0 Tenrai repositories:
+- `https://github.com/Tenrai-Technologies-Official/tenrai-tenq` (`d6c629d97bce300abd9d4e10d70453c7b9cf86ba`, TenQ `1.0.0` rev `9`, Apache-2.0)
+- `https://github.com/Tenrai-Technologies-Official/tenrai-tcc` (`11b550886182d8dcccbe12b4b0cc5918700ce065`, TCC-0007 & definitions, Apache-2.0)
+- `https://github.com/Tenrai-Technologies-Official/tenrai-test-vectors` (`937f1d2e3606aeeb202890ae927c0c52ecdb4f75`, Apache-2.0)
+- `https://github.com/Tenrai-Technologies-Official/tenrai-reference-pool` (`9cdeaf15eb3af528216fced626f529e945974701`, Apache-2.0)
+
+Copyright 2026 Tenrai Technologies
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+this file except in compliance with the License. You may obtain a copy of the
+License at:
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied. See the License for the
+specific language governing permissions and limitations under the License.
+
+================================================================================
+8. Build-Time Tooling Notice — CuAssembler (Not Linked or Distributed)
+================================================================================
+During release compilation under `QSASS=1`, the open-source `CuAssembler`
+toolkit (`https://github.com/cloudcores/CuAssembler`, commit
+`96a9f72baf00f40b9b299653fcef8d3e2b4a3d49`, MIT License) is invoked solely at
+build time to assemble clean-room Volta (`sm_70`) SASS instruction schedules into
+static cubins. `CuAssembler` is NOT linked into, embedded within, or distributed
+with the `loominer` release binary or archive.

@@ -1,0 +1,81 @@
+name: Bug Report
+description: Report a crash, share rejection, thermal guard issue, or regression in an official LooMiner release
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Before submitting:**
+        - **Security issues:** Do **not** report undisclosed security bugs here. Use **GitHub Private Vulnerability Reporting** (`Security` tab -> `Report a vulnerability`) per `SECURITY.md`.
+        - **Sanitize secrets:** Remove wallet addresses, pool passwords, API keys, and private hostnames/IPs before posting.
+  - type: input
+    id: version
+    attributes:
+      label: LooMiner Version
+      description: Output of `./loominer --version`
+      placeholder: "loominer 1.0.0 (sm_70)"
+    validations:
+      required: true
+  - type: dropdown
+    id: gpu_model
+    attributes:
+      label: GPU Model
+      options:
+        - Tesla V100
+        - CMP 100-210
+        - GV100
+        - TITAN V
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Driver, OS & GLIBC Version
+      description: Include `nvidia-smi` driver version, Linux distro, and `ldd --version | head -n1`.
+      placeholder: |
+        Driver: 550.xx
+        OS: Ubuntu 22.04.5 LTS
+        GLIBC: 2.35
+    validations:
+      required: true
+  - type: dropdown
+    id: algorithm
+    attributes:
+      label: Algorithm
+      options:
+        - tenq
+        - cryptix_ox8
+        - quantus
+        - mca
+        - sha256d_csd
+        - mca+csd
+        - mca+quantus
+    validations:
+      required: true
+  - type: textarea
+    id: command_line
+    attributes:
+      label: Redacted Command Line
+      description: Paste your launch command with wallet addresses, pool passwords, and private IPs redacted.
+      placeholder: "./loominer -a tenq --pool -o stratum+tls://POOL_HOST:PORT -u YOUR_WALLET.rig01 -p x"
+      render: bash
+    validations:
+      required: true
+  - type: textarea
+    id: self_test
+    attributes:
+      label: "`--self-test` Output"
+      description: Paste the output of `./loominer -a <ALGO> --self-test` (runs offline at 0% dev fee).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Log Snippet
+      description: Paste redacted terminal output showing the failure, error, or unexpected behavior.
+      render: text
+    validations:
+      required: true

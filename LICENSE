@@ -1,0 +1,35 @@
+LooMiner Proprietary Binary Distribution License
+
+Copyright (c) 2026 LooMiner Contributors. All rights reserved.
+
+1. Grant of License
+Subject to the terms and conditions of this License, LooMiner Contributors
+grant you a limited, non-exclusive, non-transferable, royalty-free license to
+download, install, execute, and redistribute UNMODIFIED official LooMiner
+release binaries and release archives for personal or commercial cryptocurrency
+mining on compatible hardware.
+
+2. Restrictions
+Except as expressly permitted by applicable mandatory law, you may NOT:
+(a) reverse engineer, decompile, disassemble, or otherwise attempt to derive
+    source code or proprietary kernel designs from the Software;
+(b) modify, alter, patch, repackage, or create derivative works of the
+    compiled binaries; or
+(c) remove, disable, bypass, redirect, or tamper with the disclosed 1.00%
+    developer fee mechanism, or any copyright, license, or security notices
+    contained in the Software or accompanying documentation.
+
+3. Proprietary Source Code & Third-Party Notices
+The source code for LooMiner is proprietary and is NOT licensed under this
+agreement. Portions of the Software incorporate or statically link against
+third-party open-source components governed by their respective licenses, as
+detailed in the accompanying THIRD_PARTY_NOTICES file.
+
+4. Disclaimer of Warranty & Limitation of Liability
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

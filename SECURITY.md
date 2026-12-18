@@ -1,0 +1,60 @@
+# Security Policy
+
+## Supported Versions
+
+| Version | Status | Notes |
+| :--- | :---: | :--- |
+| `v1.0.x` | Supported | Active security, protocol, and Volta `sm_70` maintenance |
+| `< v1.0.0` | Unsupported | Pre-release / private development builds |
+
+---
+
+## Reporting a Vulnerability
+
+Please report security vulnerabilities **exclusively via GitHub Private Vulnerability Reporting** in this repository's **Security** tab (`Report a vulnerability`).
+
+- Do **not** open public GitHub Issues for undisclosed security bugs, parser crashes, TLS validation flaws, or reward-lock bypasses.
+- Please include exact miner version (`./loominer --version`), SHA-256 of the binary, reproduction steps or sanitized input payloads, and expected vs. observed behavior.
+
+---
+
+## Security Architecture & Release Guarantees
+
+LooMiner is engineered for verifiable, transparent operation on Linux mining rigs:
+
+1. **Transport Security (Strict TLS + Post-Quantum TLS 1.3):**
+   - Statically links **OpenSSL `3.5.10`** (`libssl.a` / `libcrypto.a`) with zero runtime `libssl.so` or `libcrypto.so` dependency.
+   - Enables TLS 1.2+ with SNI, system CA chain validation, and hostname/IP SAN verification by default on `stratum+ssl://` / `stratum+tls://` connections (`--tls-ca-file` for private CAs; `--tls-no-verify` is strictly opt-in).
+   - Supports **TLS 1.3 `X25519MLKEM768`** post-quantum key exchange and ALPN (`tenrai-mining/1`) for Tenrai (`tenq`), plus Bech32m reward-lock verification on `mining.notify` jobs.
+
+2. **Minimal Attack Surface & Loopback HTTP API:**
+   - The read-only HTTP JSON telemetry API (`GET /`, `GET /summary`) binds strictly to loopback (`127.0.0.1:4068`) by default (`-b 0` disables it completely).
+   - Rejects non-`GET` methods (`405`), unknown routes (`404`), and malformed, oversized (`> 2048 B`), or NUL-containing frames (`400`).
+
+3. **Binary Hardening & Transparency (Zero Packers / Zero UPX):**
+   - Compiled with release ELF hardening flags and audited via `make check-elf-hardening`:
+     - `RELRO=Full` (`GNU_RELRO` + `BIND_NOW`)
+     - `Canary=Yes` (`-fstack-protector-strong`)
+     - `NX=Yes` (non-executable stack)
+     - `PIE=Yes` (`-fPIE -pie`)
+     - `FORTIFY=Yes` (`-D_FORTIFY_SOURCE=2`)
+     - `MAX_GLIBC=GLIBC_2.34` (`<= 2.35` Ubuntu 22.04 LTS compatibility)
+   - Release binaries ship **unpacked and stripped** (`strip --strip-unneeded`, never UPX or obfuscation packers), containing `7` pure `sm_70` cubins, `0` raw PTX, `0` host path leaks, and `0` debug/test strings.
+
+4. **Automated Pre-Release Verification Gates:**
+   - `178/178` unit tests verified under native execution, **AddressSanitizer + UndefinedBehaviorSanitizer**, and **ThreadSanitizer**.
+   - `9.73M`-execution parser fuzzing across Stratum JSON, HTTP API, and CLI/URL parsers (`tests/fuzz/`), plus clean `g++ -fanalyzer -Wformat=2` static analysis.
+   - All GPU share candidates are re-verified on CPU before pool submission.
+
+---
+
+## Release Integrity & Signing Key
+
+Every official release archive includes `SHA256SUMS`, `SHA256SUMS.sig`, `allowed_signers`, `VERIFICATION_RECEIPT.txt`, and VirusTotal scan permalinks for both the `.tar.gz` archive and the unpacked `loominer` binary.
+
+- **Release Signing Key (`ED25519`):** `SHA256:FpA/CPrESU49TUzGbDZ37A9gRHEDXugufjWwOu2D28I` (`release@loominer`, namespace `loominer-release`, public key in [`allowed_signers`](allowed_signers))
+
+```bash
+ssh-keygen -Y verify -f allowed_signers -I release@loominer -n loominer-release -s SHA256SUMS.sig < SHA256SUMS
+sha256sum -c SHA256SUMS
+```

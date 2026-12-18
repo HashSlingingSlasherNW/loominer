@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability (Private Reporting Only)
+    url: https://github.com/HashSlingingSlasherNW/loominer/security/advisories/new
+    about: Never open a public issue for security bugs. Follow SECURITY.md and submit privately via GitHub Private Vulnerability Reporting.
+  - name: Documentation & Quick Start
+    url: https://github.com/HashSlingingSlasherNW/loominer#readme
+    about: Installation, signature verification, CLI flags, benchmarks, and dev-fee verification instructions.
+  - name: HTTP Telemetry API Reference
+    url: https://github.com/HashSlingingSlasherNW/loominer/blob/main/API.md
+    about: Loopback JSON telemetry schema (`GET /`, `GET /summary`) and dual-mining fields.

@@ -1,0 +1,36 @@
+name: Algorithm Request
+description: Request support for a new proof-of-work algorithm or coin targeting NVIDIA Volta (sm_70)
+title: "[Algo Request]: "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: coin_algo
+    attributes:
+      label: Coin / Algorithm Name
+      description: Include ticker, algorithm name, and consensus PoW variant.
+      placeholder: "Example: ExampleCoin (EXM) — ExampleHash v2"
+    validations:
+      required: true
+  - type: input
+    id: spec_repo
+    attributes:
+      label: Official Specification & Reference Node Repository
+      description: Link to the open-source specification, reference node, or official test vectors.
+      placeholder: "https://github.com/org/repo"
+    validations:
+      required: true
+  - type: input
+    id: stratum_example
+    attributes:
+      label: Public Stratum Pool Example
+      description: Link to public pool documentation, bridge repo, or live Stratum endpoint format.
+      placeholder: "stratum+tcp://pool.example.org:3333"
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Volta (sm_70) Motivation & Notes
+      description: Why does this algorithm benefit from hand-tuned Volta `sm_70` CUDA kernels (register/SMEM profile, dual-mining fit, TLS/Stratum notes)?
+    validations:
+      required: true
