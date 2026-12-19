@@ -97,22 +97,22 @@ Clean-room, unpacked CUDA miner hand-tuned for **NVIDIA Volta (`sm_70`)** GPUs o
 
 ## Benchmarks
 
-All single-GPU benchmarks below are measured at **locked `1350 MHz` SM** (`810 MHz` HBM2 on Tesla V100; `877 MHz` HBM2 on CMP 100-210 as listed per row) on Linux x86_64 (`cuda12.4-sm70`, pure `sm_70` cubins, `0` PTX, `0` register spills, `< 5%` host CPU). `Tesla V100` (`80 SM`) and `CMP 100-210` (`68 SM`) rows are strictly separated with zero mixed baselines.
+All single-GPU benchmarks below are measured at **locked `1350 MHz` SM / `810 MHz` HBM2** on Linux x86_64 (`cuda12.4-sm70`, pure `sm_70` cubins, `0` PTX, `0` register spills, `< 5%` host CPU). `Tesla V100` (`80 SM`) and `CMP 100-210` (`68 SM`) rows are strictly separated with zero mixed baselines.
 
 ### Single-Algorithm Benchmarks
 
 | Algorithm | GPU Model | SMs | Clocks | Sustained | Power (NVML) | Efficiency | Kernel & Notes |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **`tenq`** (`TRAI`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **4.69 MH/s** (`4.70` peak) | `120.1–125.5 W` (`~123 W`) | **38.24 kH/s/W** (`39.01` peak) | `sm70-sass-hpb4`, `72` regs, `6 blks/SM`, `2 GiB+` epoch dataset (`~4.6 GiB` active VRAM per GPU), zero-NVRTC SASS patcher, PQ-TLS `X25519MLKEM768` + `--pool` |
-| **`tenq`** (`TRAI`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 877` | **4.59 MH/s** | —\* | — | `sm70-sass-hpb4`, `72` regs, `6 blks/SM`, `batch=235008`; 25h live fleet soak: `4.44–4.56 MH/s` @ `1305 / 877 MHz` |
+| **`tenq`** (`TRAI`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | **4.46 MH/s** | `155.5 W` | **28.71 kH/s/W** | `sm70-sass-hpb4`, `72` regs, `6 blks/SM`, `batch=226304`; 25h live fleet soak: `4.44–4.56 MH/s` @ `1305 / 877 MHz` |
 | **`cryptix_ox8`** (`CPAY`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **238.68 MH/s** | `133.6 W` | **1.79 MH/s/W** | `optB2-reg-512t-1blk`, `104` regs, `1 blk/SM`, `1.02–1.61 ms` job abort |
-| **`cryptix_ox8`** (`CPAY`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 877` | **203.15 MH/s** | —\* | — | Same `sm_70` kernel (`104` regs, `1 blk/SM`, `1.09–1.11 ms` job abort) |
+| **`cryptix_ox8`** (`CPAY`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | **203.18 MH/s** | `124.2 W` | **1.64 MH/s/W** | Same `sm_70` kernel (`104` regs, `1 blk/SM`, `1.09–1.11 ms` job abort) |
 | **`quantus`** (`QUAN`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **468.60 MH/s** | `170.7 W` | **2.75 MH/s/W** | Hand-scheduled `sm_70` SASS (`64` regs, `2,450` insns); live-pool verified `55/0/0` (`467.48 MH/s`) |
-| **`quantus`** (`QUAN`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 877` | **398.91 MH/s** | —\* | — | Same `sm_70` SASS kernel (`64` regs, `3.3–6.1 ms` job abort) |
+| **`quantus`** (`QUAN`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | **398.08 MH/s** | `155.0 W` | **2.57 MH/s/W** | Same `sm_70` SASS kernel (`64` regs, `3.3–6.1 ms` job abort) |
 | **`mca`** (`MCA`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **12.69 kH/s** | `151.1 W` | **84.0 H/s/W** | Fused HBM2 pass (`batch=960`), `8.25×` stock OpenCL baseline |
-| **`mca`** (`MCA`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 877` | **10.96 kH/s** | —\* | — | Same `sm70-fused-k8-trig6` kernel (`batch=816`, `super_k=8`, `13056 MiB` scratchpad) |
+| **`mca`** (`MCA`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | **10.90 kH/s** | `141.9 W` | **76.8 H/s/W** | Same `sm70-fused-k8-trig6` kernel (`batch=816`, `super_k=8`, `13056 MiB` scratchpad) |
 | **`sha256d_csd`** (`CSD`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **2.75 GH/s** | `112.2 W` | **24.5 MH/s/W** | `40` regs; live-pool verified & dual-mining secondary |
-| **`sha256d_csd`** (`CSD`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 877` | **2.35 GH/s** | —\* | — | Same `sm_70` kernel (`40` regs) |
+| **`sha256d_csd`** (`CSD`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | **2.35 GH/s** | `117.9 W` | **19.95 MH/s/W** | Same `sm_70` kernel (`40` regs) |
 
 ### Dual Mining
 
@@ -125,7 +125,7 @@ Measured on **Tesla V100-PCIE-12GB (`80 SM`)** at locked **`1350 MHz` SM / `810 
 | **`mca+quantus`** | `--dual-ratio 32` (default) | **12.34 kH/s** (`-2.46%`) | **3.11 MH/s** | `98.20%` | `154.6 W` | `3.22%` |
 
 > [!NOTE]
-> **\*CMP 100-210 (`10de:1d84`) NVML Power Sensor:** NVML systematically under-reports total board power draw on CMP 100-210 cards. Always use a wall meter for true wattage on CMP 100-210 rigs.
+> **\*CMP 100-210 (`10de:1d84`) NVML Power Sensor:** NVML board-power sensors can vary or under-report on some CMP 100-210 cards/revisions. The table above reports steady-state NVML telemetry from our calibrated test unit at locked `1350 / 810 MHz` (`+300 MHz` GPC V/F offset); always use a wall meter for exact rig-level efficiency.
 
 > [!IMPORTANT]
 > **Tenrai (`tenq`) Pool Mining Requirements:** Pass `--pool` when mining on a pool (validates `pool_address` Bech32m reward-lock headers in `mining.notify`), ensure `2 GiB+` epoch dataset (`~4.6 GiB` active VRAM per GPU), and use `stratum+tls://` (connects via TLS 1.3 `X25519MLKEM768` PQ-TLS with ALPN `tenrai-mining/1`).
