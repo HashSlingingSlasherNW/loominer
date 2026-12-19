@@ -18,7 +18,7 @@ Clean-room, unpacked CUDA miner hand-tuned for **NVIDIA Volta (`sm_70`)** GPUs o
 </div>
 
 > [!NOTE]
-> **Release Status:** `v1.0.0` Volta (`cuda12.4-sm70`) release binaries are finalizing 24-hour stability verification before publication on [Releases](https://github.com/HashSlingingSlasherNW/loominer/releases).
+> **Release Status:** `v1.0.0` Volta (`cuda12.4-sm70`) 25-hour 4-GPU stability soak complete — final `v1.0.0` release binaries are being packaged and signed for [Releases](https://github.com/HashSlingingSlasherNW/loominer/releases).
 
 ---
 
@@ -28,7 +28,7 @@ Clean-room, unpacked CUDA miner hand-tuned for **NVIDIA Volta (`sm_70`)** GPUs o
   <tr>
     <td width="50%" valign="top">
       <strong>⚡ Native Volta <code>sm_70</code> Cubins</strong><br />
-      Compiled strictly for <code>sm_70</code> with <code>0</code> raw PTX, <code>0</code> NVRTC JIT startup stalls, <code>0</code> register spills, hand-scheduled Volta SASS (<code>quantus</code>, <code>tenq</code>, <code>cryptix_ox8</code>, <code>mca</code>), and auto VRAM/SM batch sizing across 12/16/32 GB cards.
+      Compiled strictly for <code>sm_70</code> with <code>0</code> raw PTX, <code>0</code> NVRTC JIT startup stalls, <code>0</code> register spills, hand-scheduled Volta SASS (<code>quantus</code>, <code>tenq</code>) and Volta-tuned CUDA/PTX kernels (<code>cryptix_ox8</code>, <code>mca</code>, <code>sha256d_csd</code>), and auto VRAM/SM batch sizing across 12/16/32 GB cards.
     </td>
     <td width="50%" valign="top">
       <strong>🛡️ Clean-Room Unpacked ELF + Hardening</strong><br />
@@ -38,7 +38,7 @@ Clean-room, unpacked CUDA miner hand-tuned for **NVIDIA Volta (`sm_70`)** GPUs o
   <tr>
     <td width="50%" valign="top">
       <strong>✅ Epoch-Aware CPU Share Verification</strong><br />
-      Every GPU candidate share is re-verified on CPU before submission. Tenrai (<code>tenq</code>) enforces Bech32m reward-lock checks and 1,024-cut background epoch pre-building; <code>cryptix_ox8</code> achieves <code>1.02–1.61 ms</code> job abort.
+      Every GPU candidate share is re-verified on CPU before submission. Tenrai (<code>tenq</code>) enforces Bech32m reward-lock checks and interruptible background epoch pre-building; <code>cryptix_ox8</code> achieves <code>1.02–1.61 ms</code> job abort.
     </td>
     <td width="50%" valign="top">
       <strong>🪶 <code>&lt; 5%</code> Celeron Host CPU Sync</strong><br />
@@ -71,47 +71,48 @@ Clean-room, unpacked CUDA miner hand-tuned for **NVIDIA Volta (`sm_70`)** GPUs o
 ## Runtime Pipeline
 
 ```text
-  ┌──────────────────────┐       ┌─────────────────┐       ┌─────────────────────┐
-  │ Pool TLS / PQ-TLS    │──────▶│ JobSnapshot     │──────▶│ sm_70 Kernels       │
-  │ (OpenSSL 3.5.10)     │       │ (Lock-Free)     │       │ (Pure Cubins, 0 PTX)│
-  └──────────┬───────────┘       └────────▲────────┘       └──────────┬──────────┘
+  ┌──────────────────────┐       ┌─────────────────┐       ┌──────────────────────┐
+  │ Pool TLS / PQ-TLS    │──────▶│ JobSnapshot     │──────▶│ sm_70 Kernels        │
+  │ (OpenSSL 3.5.10)     │       │ (Lock-Free)     │       │ (Pure Cubins, 0 PTX) │
+  └──────────▲───────────┘       └────────▲────────┘       └──────────┬───────────┘
              │                            │                           │
              │              ┌─────────────┴────────────┐              ▼
-             │              │ Zero-Disconnect          │   ┌─────────────────────┐
-             │              │ DevFee Mux (60s/6000s)   │   │ CPU ShareVerifier   │
-             │              └──────────────────────────┘   │ (+Bech32m Lock)     │
-             │                                             └──────────┬──────────┘
-             │                                                        │
-             │              ┌──────────────────────────┐              ▼
-             └─────────────▶│ Submit (User / Dev Sock) │◀─────────────┘
-                            └─────────────┬────────────┘
-                                          │
-             ┌────────────────────────────┴────────────────────────────┐
-             │ NVML Core+HBM2 Guard  │  127.0.0.1:4068 HTTP JSON API   │
-             │ (dlopen libnvidia-ml) │  (GET /, GET /summary; user ar) │
-             └─────────────────────────────────────────────────────────┘
+             │              │ Zero-Disconnect          │   ┌──────────────────────┐
+             │              │ DevFee Mux (60s/6000s)   │   │ CPU ShareVerifier    │
+             │              └─────────────▲────────────┘   │ (+Bech32m Lock)      │
+             │                            │                └──────────┬───────────┘
+             │                            │                           │
+             │              ┌─────────────┴────────────┐              │
+             └──────────────┤ Submit (User / Dev Sock) │◀─────────────┘
+                            └──────────────────────────┘
+
+  ┌─────────────────────────────┐         ┌───────────────────────────────────────┐
+  │ NVML Core+HBM2 Guard        │         │ 127.0.0.1:4068 HTTP JSON API          │
+  │ (dlopen libnvidia-ml;       │─ ─ ─ ─ ▶│ (GET /, GET /summary; user-only ar)   │
+  │  guards sm_70 Kernels)      │         │ Reads live kernel & NVML telemetry    │
+  └─────────────────────────────┘         └───────────────────────────────────────┘
 ```
 
 ---
 
 ## Benchmarks
 
-All single-GPU benchmarks below are measured at **locked `1350 MHz` SM / `810 MHz` HBM2** on Linux x86_64 (`cuda12.4-sm70`, pure `sm_70` cubins, `0` PTX, `0` register spills, `< 5%` host CPU). `Tesla V100` (`80 SM`) and `CMP 100-210` (`68 SM`) rows are strictly separated with zero mixed baselines.
+All single-GPU benchmarks below are measured at **locked `1350 MHz` SM** (`810 MHz` HBM2 on Tesla V100; `877 MHz` HBM2 on CMP 100-210 as listed per row) on Linux x86_64 (`cuda12.4-sm70`, pure `sm_70` cubins, `0` PTX, `0` register spills, `< 5%` host CPU). `Tesla V100` (`80 SM`) and `CMP 100-210` (`68 SM`) rows are strictly separated with zero mixed baselines.
 
 ### Single-Algorithm Benchmarks
 
 | Algorithm | GPU Model | SMs | Clocks | Sustained | Power (NVML) | Efficiency | Kernel & Notes |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`tenq`** (`TRAI`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **4.69 MH/s** (`4.70` peak) | `120.1–125.5 W` (`~123 W`) | **38.24 kH/s/W** (`39.01` peak) | `sm70-sass-hpb4`, `72` regs, `6 blks/SM`, `2 GiB+` dataset, zero-NVRTC SASS patcher, PQ-TLS `X25519MLKEM768` + `--pool` |
-| **`tenq`** (`TRAI`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | *Pending Phase 1 single-card parity* | —\* | — | Same `sm70-sass-hpb4` cubin (`68` vs `80` SMs) |
-| **`cryptix_ox8`** (`CPAY`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **238.68 MH/s** | `133.6 W` | **1.79 MH/s/W** | Phase D4 (`104` regs, `1 blk/SM`, `1.02–1.61 ms` job abort) |
-| **`cryptix_ox8`** (`CPAY`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | *Pending Phase 1 single-card parity* | —\* | — | **4-card fleet (`2× V100 + 2× CMP 100-210`)**: `~800 MH/s` live pool-verified, scaling to `~855–860 MH/s` on Phase D4 |
+| **`tenq`** (`TRAI`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **4.69 MH/s** (`4.70` peak) | `120.1–125.5 W` (`~123 W`) | **38.24 kH/s/W** (`39.01` peak) | `sm70-sass-hpb4`, `72` regs, `6 blks/SM`, `2 GiB+` epoch dataset (`~4.6 GiB` active VRAM per GPU), zero-NVRTC SASS patcher, PQ-TLS `X25519MLKEM768` + `--pool` |
+| **`tenq`** (`TRAI`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 877` | **4.59 MH/s** | —\* | — | `sm70-sass-hpb4`, `72` regs, `6 blks/SM`, `batch=235008`; 25h live fleet soak: `4.44–4.56 MH/s` @ `1305 / 877 MHz` |
+| **`cryptix_ox8`** (`CPAY`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **238.68 MH/s** | `133.6 W` | **1.79 MH/s/W** | `optB2-reg-512t-1blk`, `104` regs, `1 blk/SM`, `1.02–1.61 ms` job abort |
+| **`cryptix_ox8`** (`CPAY`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 877` | **203.15 MH/s** | —\* | — | Same `sm_70` kernel (`104` regs, `1 blk/SM`, `1.09–1.11 ms` job abort) |
 | **`quantus`** (`QUAN`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **468.60 MH/s** | `170.7 W` | **2.75 MH/s/W** | Hand-scheduled `sm_70` SASS (`64` regs, `2,450` insns); live-pool verified `55/0/0` (`467.48 MH/s`) |
-| **`quantus`** (`QUAN`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | *Pending Phase 1 single-card parity* | —\* | — | Same `sm_70` SASS kernel |
-| **`mca`** (`MCA`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **12.69 kH/s** | `151.1 W` | **~84–86 H/s/W** | Fused HBM2 pass (`batch=960`), `8.25×` stock OpenCL baseline |
-| **`mca`** (`MCA`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | *Pending Phase 1 single-card parity* | —\* | — | Same `sm70-fused-k8` kernel |
+| **`quantus`** (`QUAN`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 877` | **398.91 MH/s** | —\* | — | Same `sm_70` SASS kernel (`64` regs, `3.3–6.1 ms` job abort) |
+| **`mca`** (`MCA`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **12.69 kH/s** | `151.1 W` | **84.0 H/s/W** | Fused HBM2 pass (`batch=960`), `8.25×` stock OpenCL baseline |
+| **`mca`** (`MCA`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 877` | **10.96 kH/s** | —\* | — | Same `sm70-fused-k8-trig6` kernel (`batch=816`, `super_k=8`, `13056 MiB` scratchpad) |
 | **`sha256d_csd`** (`CSD`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **2.75 GH/s** | `112.2 W` | **24.5 MH/s/W** | `40` regs; live-pool verified & dual-mining secondary |
-| **`sha256d_csd`** (`CSD`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | *Pending Phase 1 single-card parity* | —\* | — | Same `sm_70` kernel |
+| **`sha256d_csd`** (`CSD`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 877` | **2.35 GH/s** | —\* | — | Same `sm_70` kernel (`40` regs) |
 
 ### Dual Mining
 
@@ -127,7 +128,7 @@ Measured on **Tesla V100-PCIE-12GB (`80 SM`)** at locked **`1350 MHz` SM / `810 
 > **\*CMP 100-210 (`10de:1d84`) NVML Power Sensor:** NVML systematically under-reports total board power draw on CMP 100-210 cards. Always use a wall meter for true wattage on CMP 100-210 rigs.
 
 > [!IMPORTANT]
-> **Tenrai (`tenq`) Pool Mining Requirements:** Pass `--pool` when mining on a pool (validates `pool_address` Bech32m reward-lock headers in `mining.notify`), ensure `2 GiB+` free VRAM per GPU for the epoch dataset, and use `stratum+tls://` (connects via TLS 1.3 `X25519MLKEM768` PQ-TLS with ALPN `tenrai-mining/1`).
+> **Tenrai (`tenq`) Pool Mining Requirements:** Pass `--pool` when mining on a pool (validates `pool_address` Bech32m reward-lock headers in `mining.notify`), ensure `2 GiB+` epoch dataset (`~4.6 GiB` active VRAM per GPU), and use `stratum+tls://` (connects via TLS 1.3 `X25519MLKEM768` PQ-TLS with ALPN `tenrai-mining/1`).
 
 ---
 
@@ -135,7 +136,7 @@ Measured on **Tesla V100-PCIE-12GB (`80 SM`)** at locked **`1350 MHz` SM / `810 
 
 - **GPU (`v1.0.0` Volta `cuda12.4-sm70` only):** NVIDIA Volta (`sm_70`) — **Tesla V100** (12 / 16 / 32 GB), **CMP 100-210**, **Quadro GV100**, **TITAN V**. Non-Volta GPUs are skipped cleanly with a warning.
 - **OS:** Ubuntu 22.04 LTS or compatible Linux x86_64 (`GLIBC >= 2.34`; `MAX_GLIBC = GLIBC_2.34`; OpenSSL `3.5.10` statically linked).
-- **NVIDIA Driver:** `>= 525` (no CUDA toolkit installation required; CUDA runtime is statically linked).
+- **NVIDIA Driver:** `>= 550.54.14` recommended (CUDA 12.4; `>= 525.60.13` minimum via CUDA 12 minor-version compatibility; no CUDA toolkit installation required; CUDA runtime is statically linked).
 
 ### Multi-Architecture Roadmap (`v1.1.0+`)
 
@@ -163,6 +164,7 @@ cd loominer-1.0.0-linux-x86_64-sm70
 
 ```bash
 ./loominer --list-devices
+# defaults to mca; pass -a tenq|cryptix_ox8|quantus|sha256d_csd to test another algo
 ./loominer --self-test
 ./loominer --bench 15
 ```
@@ -326,7 +328,7 @@ Verified verbatim against `./loominer --help`. Algorithm names resolve through t
 
 ## Monitoring and HiveOS
 
-- **HTTP Telemetry API:** Loopback-bound by default at `http://127.0.0.1:4068/` (`GET /` and `GET /summary`), compatible with `rigd` and HiveOS custom miners. Full single-GPU, multi-GPU, and dual-mining JSON schemas are documented in [API.md](API.md).
+- **HTTP Telemetry API:** Loopback-bound by default at `http://127.0.0.1:4068/` (`GET /` and `GET /summary`), compatible with HiveOS custom miners, Prometheus scrapers, and custom rig watchdogs. Full single-GPU, multi-GPU, and dual-mining JSON schemas are documented in [API.md](API.md).
 - **HiveOS Custom Miner Kit:** Ready-to-use `h-manifest.conf`, `h-config.sh`, `h-run.sh`, and `h-stats.sh` scripts are included in [`packaging/hiveos/`](packaging/hiveos/).
 
 ---
@@ -352,7 +354,7 @@ LooMiner includes a transparent, uniform **1.00% dev fee** across all 5 supporte
 
 2. **Capture packet/share counts with `tcpdump`:**
    ```bash
-   sudo tcpdump -i any -nn "tcp port YOUR_POOL_PORT or (tcp[tcpflags] & tcp-syn != 0)" -w loominer_verify.pcap
+   sudo tcpdump -i any -nn "tcp[tcpflags] & (tcp-syn|tcp-fin|tcp-rst) != 0" -w loominer_verify.pcap
    ```
    Measure elapsed active wall time between secondary outbound SYNs (`~5,400–6,600s`) and confirm slice duration (`60s` = `1.0%`).
 
