@@ -4,7 +4,8 @@
 
 Clean-room, unpacked CUDA miner hand-tuned for **NVIDIA Volta (`sm_70`)** GPUs on Linux — pure cubins, `0` PTX, `< 5%` host CPU.
 
-<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Release-v1.0.0-00E676?style=flat-square&labelColor=090C0F" alt="Release v1.0.0" /></a>
+<a href="https://github.com/HashSlingingSlasherNW/loominer/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/Release-v1.0.0-00E676?style=flat-square&labelColor=090C0F" alt="Release v1.0.0" /></a>
+<a href="https://discord.gg/rUVfTEQpRr"><img src="https://img.shields.io/badge/Discord-Support-5865F2?style=flat-square&labelColor=090C0F&logo=discord&logoColor=white" alt="Discord" /></a>
 <a href="#system-requirements"><img src="https://img.shields.io/badge/GPU-Volta%20sm__70-00E676?style=flat-square&labelColor=090C0F" alt="Volta sm_70" /></a>
 <a href="SECURITY.md"><img src="https://img.shields.io/badge/TLS-Static%20OpenSSL%203.5.10-1E293B?style=flat-square&labelColor=090C0F" alt="Static OpenSSL 3.5.10" /></a>
 <a href="#system-requirements"><img src="https://img.shields.io/badge/OS-Ubuntu%2022.04%2B-1E293B?style=flat-square&labelColor=090C0F" alt="Ubuntu 22.04+" /></a>
@@ -16,9 +17,6 @@ Clean-room, unpacked CUDA miner hand-tuned for **NVIDIA Volta (`sm_70`)** GPUs o
 [Highlights](#highlights) · [Benchmarks](#benchmarks) · [Quick Start](#quick-start) · [Dual Mining](#dual-mining) · [CLI](#cli-reference) · [Monitoring](#monitoring-and-hiveos) · [Dev Fee](#dev-fee-transparency) · [Security](#security-and-binary-hygiene)
 
 </div>
-
-> [!NOTE]
-> **Release Status:** `v1.0.0` Volta (`cuda12.4-sm70`) 25-hour 4-GPU stability soak complete — final `v1.0.0` release binaries are being packaged and signed for [Releases](https://github.com/HashSlingingSlasherNW/loominer/releases).
 
 ---
 
@@ -115,6 +113,9 @@ All single-GPU benchmarks below are measured at **locked `1350 MHz` SM / `810 MH
 | **`sha256d_csd`** (`CSD`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | **2.35 GH/s** | `117.9 W` | **19.95 MH/s/W** | Same `sm_70` kernel (`40` regs) |
 
 ### Dual Mining
+
+> [!NOTE]
+> **Experimental / Unoptimized Feature:** Dual mining (`mca+csd`, `mca+quantus`) is early-stage / experimental in `v1.0.0` and has not yet undergone dedicated dual-kernel optimization. The dual scheduler, `--dual-ratio auto`, `1.00%` staggered dev fee, and `-3°C` Lane-1 thermal soft-throttle are functional; dedicated dual-mode kernel tuning (such as a small-CTA `quantus` dual kernel) and additional pairs are planned post-`v1.0.0`.
 
 Measured on **Tesla V100-PCIE-12GB (`80 SM`)** at locked **`1350 MHz` SM / `810 MHz` HBM2**:
 
@@ -384,6 +385,14 @@ cuobjdump --list-ptx ./loominer   # expected: empty (0 PTX)
 ```
 
 </details>
+
+---
+
+## Support & Community
+
+- **Discord Support:** Join the [LooMiner Discord](https://discord.gg/rUVfTEQpRr) for setup help, tuning, and hardware troubleshooting (`#support`, `#hardware`).
+- **Bug Reports & Feature Requests:** Open an issue on [GitHub Issues](https://github.com/HashSlingingSlasherNW/loominer/issues) for reproducible bug reports or algorithm requests.
+- **Security Disclosures:** Report vulnerabilities privately via GitHub Private Vulnerability Reporting — see [SECURITY.md](SECURITY.md).
 
 ---
 
