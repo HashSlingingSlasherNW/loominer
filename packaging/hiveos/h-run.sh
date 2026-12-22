@@ -20,4 +20,5 @@ if [[ ! -x "$BIN_PATH" && -x "${SCRIPT_DIR}/../../loominer" ]]; then
   BIN_PATH="${SCRIPT_DIR}/../../loominer"
 fi
 
-exec stdbuf -oL -eL "$BIN_PATH" "${args[@]}" 2>&1 | tee -a "${CUSTOM_LOG_BASENAME}.log"
+exec > >(tee -a "${CUSTOM_LOG_BASENAME}.log") 2>&1
+exec stdbuf -oL -eL "$BIN_PATH" "${args[@]}"

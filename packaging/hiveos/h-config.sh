@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-set -euo pipefail
+(return 0 2>/dev/null) || set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=h-manifest.conf
 source "${SCRIPT_DIR}/h-manifest.conf"
 
-[[ -n "${CUSTOM_CONFIG_FILENAME:-}" ]] || { echo "CUSTOM_CONFIG_FILENAME is unset" >&2; exit 1; }
+if [[ -z "${CUSTOM_CONFIG_FILENAME:-}" ]]; then
+  echo "CUSTOM_CONFIG_FILENAME is unset" >&2
+  return 1 2>/dev/null || exit 1
+fi
 mkdir -p "$(dirname "$CUSTOM_CONFIG_FILENAME")"
 
 algo="${CUSTOM_ALGO:-mca}"

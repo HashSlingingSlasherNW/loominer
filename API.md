@@ -70,7 +70,7 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
 | `sm_clock_mhz` | `int` | Current SM clock frequency in MHz (`-1` if unavailable). |
 | `thermal_paused` | `boolean` | `true` when GPU hashing is paused by `--temp-stop` / `--temp-start`. |
 | `active` | `boolean` | `true` when the GPU worker is actively executing hashes. |
-| `kernel` | `string` | Selected CUDA kernel variant (`"sm70-fused-k8"`, `"sm70-fused-k4-trig3"`, `"sm70-legacy-s1"`, `"quantus-qpow-volta"`, `"cryptix-ox8-volta"`, `"sm70-sass-hpb4"`, `"sm70-rolled-hpb4"`, etc.). |
+| `kernel` | `string` | Selected CUDA kernel variant (`"sm70-fused-k8"`, `"sm70-fused-k4-trig3"`, `"sm70-legacy-s1"`, `"quantus-qpow-volta"`, `"cryptix-ox8-volta"`, `"sm70-sass-hpb8"`, `"sm70-rolled-hpb8"`, etc.). |
 | `errored` | `boolean` | `true` if the GPU worker hit a fatal error and stopped. |
 | `last_error` | `string` | Last error message for this GPU (empty string if none). |
 | `dual_hs` | `number` | **Dual-mode only:** secondary GPU hashrate in **H/s**. |
@@ -82,7 +82,7 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
 
 ## Sample Payloads
 
-### Single-GPU (`mca` @ locked `1350/810 MHz`, `rigd` / `CUDA_VISIBLE_DEVICES=<UUID>` Compatible)
+### Single-GPU (`mca` @ locked `1350/810 MHz`, `CUDA_VISIBLE_DEVICES=<UUID>` Compatible)
 
 ```json
 {

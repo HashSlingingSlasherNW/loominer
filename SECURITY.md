@@ -52,7 +52,7 @@ LooMiner is engineered for verifiable, transparent operation on Linux mining rig
 
 Every official release archive includes `SHA256SUMS`, `SHA256SUMS.sig`, `allowed_signers`, `VERIFICATION_RECEIPT.txt`, and VirusTotal scan permalinks for both the `.tar.gz` archive and the unpacked `loominer` binary.
 
-- **Release Signing Key (`ED25519`):** `SHA256:FpA/CPrESU49TUzGbDZ37A9gRHEDXugufjWwOu2D28I` (`release@loominer`, namespace `loominer-release`, public key in [`allowed_signers`](allowed_signers))
+- **Release Signing Key (`ED25519`):** `SHA256:/uBWuDFnhL9tWn4sk/6uhzLLMLZzvmFbGDLHm20FZnA` (`release@loominer`, namespace `loominer-release`, public key in [`allowed_signers`](allowed_signers))
 
 ```bash
 ssh-keygen -Y verify -f allowed_signers -I release@loominer -n loominer-release -s SHA256SUMS.sig < SHA256SUMS

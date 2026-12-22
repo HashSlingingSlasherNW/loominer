@@ -103,8 +103,8 @@ All single-GPU benchmarks below are measured at **locked `1350 MHz` SM / `810 MH
 
 | Algorithm | GPU Model | SMs | Clocks | Sustained | Power (NVML) | Efficiency | Kernel & Notes |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`tenq`** (`TRAI`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **4.69 MH/s** (`4.70` peak) | `120.1–125.5 W` (`~123 W`) | **38.24 kH/s/W** (`39.01` peak) | `sm70-sass-hpb4`, `72` regs, `6 blks/SM`, `2 GiB+` epoch dataset (`~4.6 GiB` active VRAM per GPU), zero-NVRTC SASS patcher, PQ-TLS `X25519MLKEM768` + `--pool` |
-| **`tenq`** (`TRAI`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | **4.46 MH/s** | `155.5 W` | **28.71 kH/s/W** | `sm70-sass-hpb4`, `72` regs, `6 blks/SM`, `batch=226304`; 25h live fleet soak: `4.44–4.56 MH/s` @ `1305 / 877 MHz` |
+| **`tenq`** (`TRAI`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **4.95 MH/s** | `170.8 W` | **28.98 kH/s/W** | `sm70-sass-hpb8`, `72` regs, `32,768 B` SMEM, `3 blks/SM`, `0` spills, transposed scratchpad + CUDA 12.4 `WHILE+IF` graph (`2.02%` CPU), `2 GiB+` dataset (`~4.6 GiB` VRAM), PQ-TLS `X25519MLKEM768`; separate OC refs: `5.20 MH/s` @ `1305/877`, `5.38 MH/s` @ `1350/904` |
+| **`tenq`** (`TRAI`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | **4.74 MH/s** | `167.3 W` | **28.31 kH/s/W** | `sm70-sass-hpb8`, `72` regs, `3 blks/SM`, `0` spills, wave-exact `chunk=26112` (`95.7%` of V100, `1.90%` CPU); separate OC refs: `4.94 MH/s` @ `1305/877`, `5.00 MH/s` @ `1350/877`, `5.10 MH/s` @ `1350/904` |
 | **`cryptix_ox8`** (`CPAY`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **238.68 MH/s** | `133.6 W` | **1.79 MH/s/W** | `optB2-reg-512t-1blk`, `104` regs, `1 blk/SM`, `1.02–1.61 ms` job abort |
 | **`cryptix_ox8`** (`CPAY`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | **203.18 MH/s** | `124.2 W` | **1.64 MH/s/W** | Same `sm_70` kernel (`104` regs, `1 blk/SM`, `1.09–1.11 ms` job abort) |
 | **`quantus`** (`QUAN`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **468.60 MH/s** | `170.7 W` | **2.75 MH/s/W** | Hand-scheduled `sm_70` SASS (`64` regs, `2,450` insns); live-pool verified `55/0/0` (`467.48 MH/s`) |
@@ -152,7 +152,7 @@ Measured on **Tesla V100-PCIE-12GB (`80 SM`)** at locked **`1350 MHz` SM / `810 
 Download the release archive, `SHA256SUMS`, `SHA256SUMS.sig`, and `allowed_signers` from [Releases](https://github.com/HashSlingingSlasherNW/loominer/releases):
 
 ```bash
-# Verify detached SSH signature (key fingerprint: SHA256:FpA/CPrESU49TUzGbDZ37A9gRHEDXugufjWwOu2D28I)
+# Verify detached SSH signature (key fingerprint: SHA256:/uBWuDFnhL9tWn4sk/6uhzLLMLZzvmFbGDLHm20FZnA)
 ssh-keygen -Y verify -f allowed_signers -I release@loominer -n loominer-release -s SHA256SUMS.sig < SHA256SUMS
 sha256sum -c SHA256SUMS
 
@@ -369,7 +369,7 @@ LooMiner includes a transparent, uniform **1.00% dev fee** across all 5 supporte
 
 - **Transport Security:** Statically linked **OpenSSL `3.5.10`** (`0` runtime `libssl.so`), strict CA/SAN verification by default, plus TLS 1.3 `X25519MLKEM768` PQ-TLS for `tenq`.
 - **Hardened Unpacked ELF:** Stripped ELF with `RELRO=Full`, `PIE`, `Canary`, `NX`, `FORTIFY`, `MAX_GLIBC=GLIBC_2.34`, `7` pure `sm_70` cubins, `0` PTX, and zero packers/UPX.
-- **Release Signing Key (`ED25519`):** `SHA256:FpA/CPrESU49TUzGbDZ37A9gRHEDXugufjWwOu2D28I` (`release@loominer`, namespace `loominer-release` in [`allowed_signers`](allowed_signers)).
+- **Release Signing Key (`ED25519`):** `SHA256:/uBWuDFnhL9tWn4sk/6uhzLLMLZzvmFbGDLHm20FZnA` (`release@loominer`, namespace `loominer-release` in [`allowed_signers`](allowed_signers)).
 - **Policies & Notices:** See [SECURITY.md](SECURITY.md) for Private Vulnerability Reporting, [LICENSE](LICENSE) for distribution terms, and [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) for algorithm/library attributions.
 
 <details>
