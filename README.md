@@ -4,7 +4,7 @@
 
 Clean-room, unpacked CUDA miner hand-tuned for **NVIDIA Volta (`sm_70`)** GPUs on Linux — pure cubins, `0` PTX, `< 5%` host CPU.
 
-<a href="https://github.com/HashSlingingSlasherNW/loominer/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/Release-v1.0.0-00E676?style=flat-square&labelColor=090C0F" alt="Release v1.0.0" /></a>
+<a href="https://github.com/HashSlingingSlasherNW/loominer/releases/tag/v1.0.1"><img src="https://img.shields.io/badge/Release-v1.0.1-00E676?style=flat-square&labelColor=090C0F" alt="Release v1.0.1" /></a>
 <a href="https://discord.gg/rUVfTEQpRr"><img src="https://img.shields.io/badge/Discord-Support-5865F2?style=flat-square&labelColor=090C0F&logo=discord&logoColor=white" alt="Discord" /></a>
 <a href="#system-requirements"><img src="https://img.shields.io/badge/GPU-Volta%20sm__70-00E676?style=flat-square&labelColor=090C0F" alt="Volta sm_70" /></a>
 <a href="SECURITY.md"><img src="https://img.shields.io/badge/TLS-Static%20OpenSSL%203.5.10-1E293B?style=flat-square&labelColor=090C0F" alt="Static OpenSSL 3.5.10" /></a>
@@ -26,7 +26,7 @@ Clean-room, unpacked CUDA miner hand-tuned for **NVIDIA Volta (`sm_70`)** GPUs o
   <tr>
     <td width="50%" valign="top">
       <strong>⚡ Native Volta <code>sm_70</code> Cubins</strong><br />
-      Compiled strictly for <code>sm_70</code> with <code>0</code> raw PTX, <code>0</code> NVRTC JIT startup stalls, <code>0</code> register spills, hand-scheduled Volta SASS (<code>quantus</code>, <code>tenq</code>) and Volta-tuned CUDA/PTX kernels (<code>cryptix_ox8</code>, <code>mca</code>, <code>sha256d_csd</code>), and auto VRAM/SM batch sizing across 12/16/32 GB cards.
+      Compiled strictly for <code>sm_70</code> with <code>0</code> raw PTX, <code>0</code> NVRTC JIT startup stalls, <code>0</code> register spills, hand-scheduled Volta SASS (<code>proxima</code>, <code>quantus</code>, <code>tenq</code>) and Volta-tuned CUDA kernels (<code>qhash</code>, <code>cryptix_ox8</code>, <code>mca</code>, <code>sha256d_csd</code>), and auto VRAM/SM batch sizing across 12/16/32 GB cards.
     </td>
     <td width="50%" valign="top">
       <strong>🛡️ Clean-Room Unpacked ELF + Hardening</strong><br />
@@ -55,7 +55,7 @@ Clean-room, unpacked CUDA miner hand-tuned for **NVIDIA Volta (`sm_70`)** GPUs o
   </tr>
 </table>
 
-| Property | LooMiner (`v1.0.0`) | Generic Packed Multi-Miners |
+| Property | LooMiner (`v1.0.1`) | Generic Packed Multi-Miners |
 | :--- | :--- | :--- |
 | **Volta (`sm_70`) Kernel Engineering** | Pure `sm_70` cubins, `0` PTX, `0` NVRTC JIT, `0` register spills, hand-scheduled Volta SASS | Generic PTX/SASS fallback, high spill counts, JIT startup stalls |
 | **Binary Transparency & Packaging** | **Unpacked**, stripped ELF (`RELRO=Full`, `PIE`, `Canary`, `NX`, `FORTIFY`), `SHA256SUMS` + SSH sig | UPX / custom obfuscation packers that trigger AV false positives |
@@ -101,10 +101,16 @@ All single-GPU benchmarks below are measured at **locked `1350 MHz` SM / `810 MH
 
 | Algorithm | GPU Model | SMs | Clocks | Sustained | Power (NVML) | Efficiency | Kernel & Notes |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`proxima`** (`PROX`, aligned-504B) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **4.10 GH/s** | `104.2 W` | **39.38 MH/s/W** | `proxima-blake2b-volta` (`psass.py` `Y=16` L0I lockstep), `0` spills, `proxima.aligned-tail.v1` |
+| **`proxima`** (`PROX`, aligned-504B) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | **3.55 GH/s** | `127.3 W` | **27.93 MH/s/W** | Same `sm_70` SASS kernel (`0` spills), `proxima.aligned-tail.v1` |
+| **`proxima`** (`PROX`, ordinary-369B) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **2.95 GH/s** | `118.3 W` | **24.90 MH/s/W** | `proxima-blake2b-volta` generic `K_XU=2`, `0` spills (non-aligned prefix) |
+| **`proxima`** (`PROX`, ordinary-369B) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | **2.51 GH/s** | `136.1 W` | **18.44 MH/s/W** | Same `sm_70` generic `K_XU=2` kernel (`0` spills) |
+| **`qhash`** (`QTC`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **1,748.87 MH/s** | `137.6 W` | **12.71 MH/s/W** | `qhash-fp32-volta`, L0I-fit rolled SHA-256 + `O(16)` SMEM trig LUT, `0` spills, mandatory exact FP64 CPU verify |
+| **`qhash`** (`QTC`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | **1,494.80 MH/s** | `134.1 W` | **11.15 MH/s/W** | Same `sm_70` FP32 contracted kernel (`0` spills), mandatory exact FP64 CPU verify |
 | **`tenq`** (`TRAI`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **4.95 MH/s** | `170.8 W` | **28.98 kH/s/W** | `sm70-sass-hpb8`, `72` regs, `32,768 B` SMEM, `3 blks/SM`, `0` spills, transposed scratchpad + CUDA 12.4 `WHILE+IF` graph (`2.02%` CPU), `2 GiB+` dataset (`~4.6 GiB` VRAM), PQ-TLS `X25519MLKEM768`; separate OC refs: `5.20 MH/s` @ `1305/877`, `5.38 MH/s` @ `1350/904` |
 | **`tenq`** (`TRAI`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | **4.74 MH/s** | `167.3 W` | **28.31 kH/s/W** | `sm70-sass-hpb8`, `72` regs, `3 blks/SM`, `0` spills, wave-exact `chunk=26112` (`95.7%` of V100, `1.90%` CPU); separate OC refs: `4.94 MH/s` @ `1305/877`, `5.00 MH/s` @ `1350/877`, `5.10 MH/s` @ `1350/904` |
-| **`cryptix_ox8`** (`CPAY`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **238.68 MH/s** | `133.6 W` | **1.79 MH/s/W** | `optB2-reg-512t-1blk`, `104` regs, `1 blk/SM`, `1.02–1.61 ms` job abort |
-| **`cryptix_ox8`** (`CPAY`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | **203.18 MH/s** | `124.2 W` | **1.64 MH/s/W** | Same `sm_70` kernel (`104` regs, `1 blk/SM`, `1.09–1.11 ms` job abort) |
+| **`cryptix_ox8`** (`CPAY`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **242.15 MH/s** | `128.1 W` | **1.89 MH/s/W** | `optB2-reg-512t-1blk`, `104` regs, `1 blk/SM`, `16xM_odd` Byte-3 NibbleMix + signed-`b` Octonion + opaque BLAKE3 IMAD (`+1.5%` vs `238.68`) |
+| **`cryptix_ox8`** (`CPAY`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | **207.22 MH/s** | `124.1 W` | **1.67 MH/s/W** | Same `sm_70` kernel (`+2.0%` vs `203.18`, `104` regs, `1 blk/SM`) |
 | **`quantus`** (`QUAN`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **468.60 MH/s** | `170.7 W` | **2.75 MH/s/W** | Hand-scheduled `sm_70` SASS (`64` regs, `2,450` insns); live-pool verified `55/0/0` (`467.48 MH/s`) |
 | **`quantus`** (`QUAN`) | **NVIDIA CMP 100-210**\* | `68` | `1350 / 810` | **398.08 MH/s** | `155.0 W` | **2.57 MH/s/W** | Same `sm_70` SASS kernel (`64` regs, `3.3–6.1 ms` job abort) |
 | **`mca`** (`MCA`) | **Tesla V100-PCIE-12GB** | `80` | `1350 / 810` | **12.69 kH/s** | `151.1 W` | **84.0 H/s/W** | Fused HBM2 pass (`batch=960`), `8.25×` stock OpenCL baseline |
@@ -115,7 +121,7 @@ All single-GPU benchmarks below are measured at **locked `1350 MHz` SM / `810 MH
 ### Dual Mining
 
 > [!NOTE]
-> **Experimental / Unoptimized Feature:** Dual mining (`mca+csd`, `mca+quantus`) is early-stage / experimental in `v1.0.0` and has not yet undergone dedicated dual-kernel optimization. The dual scheduler, `--dual-ratio auto`, `1.00%` staggered dev fee, and `-3°C` Lane-1 thermal soft-throttle are functional; dedicated dual-mode kernel tuning (such as a small-CTA `quantus` dual kernel) and additional pairs are planned post-`v1.0.0`.
+> **Experimental / Unoptimized Feature:** Dual mining (`mca+csd`, `mca+quantus`) is early-stage / experimental in `v1.0.1` and has not yet undergone dedicated dual-kernel optimization. The dual scheduler, `--dual-ratio auto`, `1.00%` staggered dev fee, and `-3°C` Lane-1 thermal soft-throttle are functional; dedicated dual-mode kernel tuning (such as a small-CTA `quantus` dual kernel) and additional pairs are planned post-`v1.0.1`.
 
 Measured on **Tesla V100-PCIE-12GB (`80 SM`)** at locked **`1350 MHz` SM / `810 MHz` HBM2**:
 
@@ -129,20 +135,20 @@ Measured on **Tesla V100-PCIE-12GB (`80 SM`)** at locked **`1350 MHz` SM / `810 
 > **\*CMP 100-210 (`10de:1d84`) NVML Power Sensor:** NVML board-power sensors can vary or under-report on some CMP 100-210 cards/revisions. The table above reports steady-state NVML telemetry from our calibrated test unit at locked `1350 / 810 MHz` (`+300 MHz` GPC V/F offset); always use a wall meter for exact rig-level efficiency.
 
 > [!IMPORTANT]
-> **Tenrai (`tenq`) Pool Mining Requirements:** Pass `--pool` when mining on a pool (validates `pool_address` Bech32m reward-lock headers in `mining.notify`), ensure `2 GiB+` epoch dataset (`~4.6 GiB` active VRAM per GPU), and use `stratum+tls://` (connects via TLS 1.3 `X25519MLKEM768` PQ-TLS with ALPN `tenrai-mining/1`).
+> **Tenrai (`tenq`) Pool Mining Requirements:** Pass `--pool` when mining on a pool (validates `pool_address` Bech32m reward-lock headers in `mining.notify`, per `TCC-0007`), ensure `2 GiB+` epoch dataset (`~4.6 GiB` active VRAM per GPU), and use `stratum+tls://` (connects via TLS 1.3 `X25519MLKEM768` PQ-TLS with ALPN `tenrai-mining/1`). *(Note: the official Tenrai core node repository, if separate, is private/inaccessible; `tenq` derives strictly from the public `Tenrai-Technologies-Official` spec, TCC, test-vector, and reference-pool repositories.)*
 
 ---
 
 ## System Requirements
 
-- **GPU (`v1.0.0` Volta `cuda12.4-sm70` only):** NVIDIA Volta (`sm_70`) — **Tesla V100** (12 / 16 / 32 GB), **CMP 100-210**, **Quadro GV100**, **TITAN V**. Non-Volta GPUs are skipped cleanly with a warning.
+- **GPU (`v1.0.1` Volta `cuda12.4-sm70` only):** NVIDIA Volta (`sm_70`) — **Tesla V100** (12 / 16 / 32 GB), **CMP 100-210**, **Quadro GV100**, **TITAN V**. Non-Volta GPUs are skipped cleanly with a warning.
 - **OS:** Ubuntu 22.04 LTS or compatible Linux x86_64 (`GLIBC >= 2.34`; `MAX_GLIBC = GLIBC_2.34`; OpenSSL `3.5.10` statically linked).
 - **NVIDIA Driver:** `>= 550.54.14` recommended (CUDA 12.4; `>= 525.60.13` minimum via CUDA 12 minor-version compatibility; no CUDA toolkit installation required; CUDA runtime is statically linked).
 
 ### Multi-Architecture Roadmap (`v1.1.0+`)
 
-- **`v1.0.0` (Current):** Strictly NVIDIA Volta (`sm_70`, `cuda12.4-sm70`) pure-cubin release (`tenq`, `cryptix_ox8`, `quantus`, `mca`, `sha256d_csd`, plus `mca+csd` and `mca+quantus` dual mining).
-- **`v1.1.0+` Multi-Arch (`CUDA 12.8+`):** Expand to Turing, Ampere, Ada Lovelace, and Blackwell (`sm_75`, `sm_80`, `sm_86`, `sm_89`, `sm_120`) — starting with `cryptix_ox8` — alongside `proxima` (`PROX`), `qhash` (`QTC`), and multi-arch `tenq`.
+- **`v1.0.1` (Current):** Strictly NVIDIA Volta (`sm_70`, `cuda12.4-sm70`, `CUBINS=9 PTX=0`, `0` spills) pure-cubin release with 7 algorithms (`tenq`, `quantus`, `cryptix_ox8`, `mca`, `sha256d_csd`, `proxima`, `qhash`), plus `mca+csd` and `mca+quantus` experimental dual mining.
+- **`v1.1.0+` Multi-Arch (`CUDA 12.8+`):** Expand to Turing, Ampere, Ada Lovelace, and Blackwell (`sm_75`, `sm_80`, `sm_86`, `sm_89`, `sm_120`) alongside dual-mining upgrades and multi-arch `tenq`.
 
 ---
 
@@ -157,15 +163,15 @@ Download the release archive, `SHA256SUMS`, `SHA256SUMS.sig`, and `allowed_signe
 ssh-keygen -Y verify -f allowed_signers -I release@loominer -n loominer-release -s SHA256SUMS.sig < SHA256SUMS
 sha256sum -c SHA256SUMS
 
-tar -xzf loominer-1.0.0-linux-x86_64-sm70.tar.gz
-cd loominer-1.0.0-linux-x86_64-sm70
+tar -xzf loominer-1.0.1-linux-x86_64-sm70.tar.gz
+cd loominer-1.0.1-linux-x86_64-sm70
 ```
 
 ### 2. Inspect Devices & Built-In Self-Test (`0%` Dev Fee)
 
 ```bash
 ./loominer --list-devices
-# defaults to mca; pass -a tenq|cryptix_ox8|quantus|sha256d_csd to test another algo
+# defaults to mca; pass -a tenq|quantus|cryptix_ox8|proxima|qhash|sha256d_csd to test another algo
 ./loominer --self-test
 ./loominer --bench 15
 ```
@@ -190,6 +196,25 @@ cd loominer-1.0.0-linux-x86_64-sm70
 ```
 
 *(When `-u`/`-p` or `--u2`/`--p2` are omitted on secondary failover `-o`/`--o2` pools, LooMiner inherits credentials from Pool 0.)*
+
+<details>
+<summary><strong>Proxima (<code>proxima</code> / <code>PROX</code>) Launch Command</strong></summary>
+
+```bash
+# Negotiates proxima.aligned-tail.v1 automatically when supported by the pool
+./loominer --algo proxima -o stratum+ssl://POOL_HOST:PORT -u YOUR_64HEX_ADDRESS.rig01 -p x
+```
+
+</details>
+
+<details>
+<summary><strong>Qubitcoin (<code>qhash</code> / <code>QTC</code>) Launch Command</strong></summary>
+
+```bash
+./loominer --algo qhash -o stratum+tcp://POOL_HOST:PORT -u YOUR_QTC_ADDRESS.rig01 -p x
+```
+
+</details>
 
 <details>
 <summary><strong>Quantus (<code>quantus</code> / <code>QUAN</code>) Launch Command</strong></summary>
@@ -244,13 +269,13 @@ cd loominer-1.0.0-linux-x86_64-sm70
 
 ## CLI Reference
 
-Verified verbatim against `./loominer --help`. Algorithm names resolve through the registry: `mca` (`mercahash`, `mercatura`, `mercahash-v2`), `quantus` (`qpow`), `cryptix_ox8` (`cryptix`, `cpay`, `ox8`), `tenq` (`trai`, `tenrai`), `sha256d_csd` (`csd`, `sha256d`).
+Verified verbatim against `./loominer --help`. Algorithm names resolve through the registry: `mca` (`mercahash`, `mercatura`, `mercahash-v2`), `quantus` (`qpow`), `cryptix_ox8` (`cryptix`, `cpay`, `ox8`), `tenq` (`trai`, `tenrai`), `proxima` (`prox`), `qhash` (`qtc`), `sha256d_csd` (`csd`, `sha256d`).
 
 ### Core Mining & Diagnostic Flags
 
 | Flag | Argument | Description |
 | :--- | :--- | :--- |
-| `-a, --algo` | `NAME` | Algorithm: `mca` (default), `quantus`, `cryptix_ox8`, `tenq` (Stratum V1 PQ-TLS), `sha256d_csd` (`--self-test` / `--bench` & pool/dual secondary) |
+| `-a, --algo` | `NAME` | Algorithm: `mca` (default), `quantus`, `cryptix_ox8`, `tenq` (Stratum V1 PQ-TLS), `proxima` (`txid-blake2b` Stratum), `qhash` (Qubitcoin contracted FP32), `sha256d_csd` (`--self-test` / `--bench` & pool/dual secondary) |
 | `-o, --url` | `URL` | Pool URL (repeatable for failover; `stratum+tcp://`, `stratum+ssl://`, `stratum+tls://`) |
 | `-u, --user` | `USER` | Pool username / `wallet.worker` (repeatable; inherits Pool 0 if omitted) |
 | `-p, --pass` | `PASS` | Pool password (repeatable; default: `x`) |
@@ -336,7 +361,7 @@ Verified verbatim against `./loominer --help`. Algorithm names resolve through t
 
 ## Dev Fee Transparency
 
-LooMiner includes a transparent, uniform **1.00% dev fee** across all 5 supported algorithms (`tenq`, `cryptix_ox8`, `quantus`, `mca`, `sha256d_csd`):
+LooMiner includes a transparent, uniform **1.00% dev fee** across all 7 supported algorithms (`tenq`, `quantus`, `cryptix_ox8`, `mca`, `sha256d_csd`, `proxima`, `qhash`):
 
 - **Cadence:** **60 seconds every 6,000 seconds** of active GPU hashing (`±10%` jitter, **300s / 5-minute startup grace**, **10-second** early pre-connect warmup).
 - **Dual-Mining Stagger:** Primary and secondary lanes use a **50%-staggered schedule** (`DevFeeStaggerGate`), keeping each lane at **1.00%** so slices never overlap and total fee never doubles.
@@ -369,7 +394,7 @@ LooMiner includes a transparent, uniform **1.00% dev fee** across all 5 supporte
 ## Security and Binary Hygiene
 
 - **Transport Security:** Statically linked **OpenSSL `3.5.10`** (`0` runtime `libssl.so`), strict CA/SAN verification by default, plus TLS 1.3 `X25519MLKEM768` PQ-TLS for `tenq`.
-- **Hardened Unpacked ELF:** Stripped ELF with `RELRO=Full`, `PIE`, `Canary`, `NX`, `FORTIFY`, `MAX_GLIBC=GLIBC_2.34`, `7` pure `sm_70` cubins, `0` PTX, and zero packers/UPX.
+- **Hardened Unpacked ELF:** Stripped ELF with `RELRO=Full`, `PIE`, `Canary`, `NX`, `FORTIFY`, `MAX_GLIBC=GLIBC_2.34`, `9` pure `sm_70` cubins, `0` PTX, and zero packers/UPX.
 - **Release Signing Key (`ED25519`):** `SHA256:/uBWuDFnhL9tWn4sk/6uhzLLMLZzvmFbGDLHm20FZnA` (`release@loominer`, namespace `loominer-release` in [`allowed_signers`](allowed_signers)).
 - **Policies & Notices:** See [SECURITY.md](SECURITY.md) for Private Vulnerability Reporting, [LICENSE](LICENSE) for distribution terms, and [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) for algorithm/library attributions.
 

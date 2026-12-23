@@ -2,6 +2,29 @@
 
 All notable changes to LooMiner are documented in this file.
 
+## [1.0.1] - 2026-12-22
+
+Adds **Proxima (`proxima`, `PROX`)** and **Qubitcoin QHash (`qhash`, `QTC`)** for **NVIDIA Volta (`sm_70`)**, delivers a `+1.5%`–`+2.0%` **`cryptix_ox8`** optimization, and closes remaining pre-`v1.0.1` hardening findings (`A-19`..`A-25`, `F-1`..`F-3`). Pure `sm_70` cubins (`CUBINS=9 PTX=0`, `0` register spills), flat `1.00%` zero-disconnect dual-socket dev fee across all 7 algorithms (`0%` in `--self-test`/`--bench`), static OpenSSL `3.5.10`, and `244/244` tests.
+
+### Added
+- **Proxima (`proxima`, `PROX` — `txid-blake2b`):** Clean-room CPU reference, `proxima.aligned-tail.v1` Stratum client (automatic fallback on pools without aligned-tail), and CuAssembler `psass.py` `Y=16` L0I-lockstep aligned + generic `K_XU=2` Volta `sm_70` kernels (`proxima-blake2b-volta`, `0` spills).
+- **Qubitcoin QHash (`qhash`, `QTC`):** Clean-room CPU reference with exact `O(16)` transfer-matrix contraction, Stratum V1 client, L0I-fit rolled SHA-256 + SMEM trig LUT + warp-uniform abort poller Volta `sm_70` FP32 kernel (`qhash-fp32-volta`, `0` spills), and mandatory exact FP64 CPU re-verification before submit.
+- **Dev-Fee Release Guard Expansion:** Extended release guard coverage to `7/7` algorithms (`mca`, `sha256d_csd`, `quantus`, `cryptix_ox8`, `tenq`, `proxima`, `qhash`) with zero-leak binary verification.
+
+### Changed
+- **`cryptix_ox8` Algebraic Optimization (`+1.5%`–`+2.0%`):** Implemented `16xM_odd` Byte-3 NibbleMix, signed-`b` `20+20+24` Octonion arithmetic, and opaque BLAKE3 IMAD (`0` register spills).
+
+### Fixed
+- **Hardening & Audit Remediation (`A-19`..`A-25`, `F-1`..`F-3`):** Closed deferred P2 audit findings `A-19`..`A-25` with LF `.gitattributes` enforcement, and fixed pre-`v1.0.1` P1 findings `F-1`..`F-3` (`proxima` `en2` wrap, partial-warp abort mask, and `cryptix_ox8` device-flags ordering).
+- **HiveOS & Version Sync:** Bumped binary, manifest, and HiveOS fallback telemetry version strings to `1.0.1` (`loominer-1.0.1`).
+
+### Verified Performance (Locked `1350 / 810 MHz`, `0` Register Spills)
+- **`proxima` (aligned-504B):** V100 **`4.10 GH/s`** (`104.2 W`, **`39.38 MH/s/W`**) | CMP 100-210 **`3.55 GH/s`** (`127.3 W`, **`27.93 MH/s/W`**).
+- **`proxima` (ordinary-369B):** V100 **`2.95 GH/s`** (`118.3 W`, **`24.90 MH/s/W`**) | CMP 100-210 **`2.51 GH/s`** (`136.1 W`, **`18.44 MH/s/W`**).
+- **`qhash` (`QTC`):** V100 **`1,748.87 MH/s`** (`137.6 W`, **`12.71 MH/s/W`**) | CMP 100-210 **`1,494.80 MH/s`** (`134.1 W`, **`11.15 MH/s/W`**).
+- **`cryptix_ox8` (`CPAY`):** V100 **`242.15 MH/s`** (`128.1 W`, **`1.89 MH/s/W`**, up from `238.68`) | CMP 100-210 **`207.22 MH/s`** (`124.1 W`, **`1.67 MH/s/W`**, up from `203.18`).
+- **Unchanged `1350 / 810 MHz` Baselines:** `tenq` (`4.95 / 4.74 MH/s`), `quantus` (`468.60 / 398.08 MH/s`), `mca` (`12.69 / 10.90 kH/s`), `sha256d_csd` (`2.75 / 2.35 GH/s`).
+
 ## [1.0.0] - 2026-12-17
 
 Initial `v1.0.0` release of **LooMiner** for **NVIDIA Volta (`sm_70`)** GPUs on Linux x86_64 (Ubuntu 22.04+ / `GLIBC >= 2.34`).

@@ -1,4 +1,4 @@
-# LooMiner HTTP JSON API (`v1.0.0` schema; verified against `src/core/http_api.cpp`)
+# LooMiner HTTP JSON API (`v1.0.1` schema; verified against `src/core/http_api.cpp`)
 
 LooMiner exposes a lightweight, read-only HTTP/1.1 JSON telemetry endpoint bound to loopback by default (`127.0.0.1:4068`).
 
@@ -42,8 +42,8 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
 | `hs_units` | `string` | Hashrate unit for `hs` (`"hs"`). |
 | `total_khs` | `number` | Aggregate rig hashrate in **kH/s** (`sum(hs) / 1000.0`). |
 | `ar` | `[uint, uint, uint]` | User share counters `[accepted, rejected, stale]`. Strictly tracks **user shares only** (dev-fee shares never modify `ar`). |
-| `algo` | `string` | Active algorithm identifier (`"mca"`, `"sha256d_csd"`, `"quantus"`, `"cryptix_ox8"`, `"tenq"`). |
-| `ver` | `string` | Miner version string (`"loominer-1.0.0"`). |
+| `algo` | `string` | Active algorithm identifier (`"mca"`, `"sha256d_csd"`, `"quantus"`, `"cryptix_ox8"`, `"tenq"`, `"proxima"`, `"qhash"`). |
+| `ver` | `string` | Miner version string (`"loominer-1.0.1"`). |
 | `uptime` | `uint` | Miner uptime in seconds. |
 | `active` | `boolean` | `true` if at least one GPU worker is actively hashing. |
 | `pool` | `string` | Active user Stratum pool URL. |
@@ -70,7 +70,7 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
 | `sm_clock_mhz` | `int` | Current SM clock frequency in MHz (`-1` if unavailable). |
 | `thermal_paused` | `boolean` | `true` when GPU hashing is paused by `--temp-stop` / `--temp-start`. |
 | `active` | `boolean` | `true` when the GPU worker is actively executing hashes. |
-| `kernel` | `string` | Selected CUDA kernel variant (`"sm70-fused-k8"`, `"sm70-fused-k4-trig3"`, `"sm70-legacy-s1"`, `"quantus-qpow-volta"`, `"cryptix-ox8-volta"`, `"sm70-sass-hpb8"`, `"sm70-rolled-hpb8"`, etc.). |
+| `kernel` | `string` | Selected CUDA kernel variant (`"sm70-fused-k8"`, `"sm70-fused-k4-trig3"`, `"sm70-legacy-s1"`, `"quantus-qpow-volta"`, `"cryptix-ox8-volta"`, `"sm70-sass-hpb8"`, `"sm70-rolled-hpb8"`, `"proxima-blake2b-volta"`, `"qhash-fp32-volta"`, etc.). |
 | `errored` | `boolean` | `true` if the GPU worker hit a fatal error and stopped. |
 | `last_error` | `string` | Last error message for this GPU (empty string if none). |
 | `dual_hs` | `number` | **Dual-mode only:** secondary GPU hashrate in **H/s**. |
@@ -91,7 +91,7 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
   "total_khs": 12.65090,
   "ar": [142, 0, 0],
   "algo": "mca",
-  "ver": "loominer-1.0.0",
+  "ver": "loominer-1.0.1",
   "uptime": 3604,
   "active": true,
   "pool": "stratum+ssl://pool.example.com:8495",
@@ -130,7 +130,7 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
   "total_khs": 46.80230,
   "ar": [618, 0, 1],
   "algo": "mca",
-  "ver": "loominer-1.0.0",
+  "ver": "loominer-1.0.1",
   "uptime": 7210,
   "active": true,
   "pool": "stratum+ssl://pool.example.com:8495",
@@ -217,12 +217,12 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
 
 ```json
 {
-  "hs": [238680000.00],
+  "hs": [242150000.00],
   "hs_units": "hs",
-  "total_khs": 238680.00000,
+  "total_khs": 242150.00000,
   "ar": [24, 0, 0],
   "algo": "cryptix_ox8",
-  "ver": "loominer-1.0.0",
+  "ver": "loominer-1.0.1",
   "uptime": 900,
   "active": true,
   "pool": "stratum+tcp://pool.example.com:3333",
@@ -235,11 +235,11 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
       "index": 0,
       "name": "Tesla V100-PCIE-12GB",
       "pci_bus_id": "0000:04:00.0",
-      "hs": 238680000.00,
+      "hs": 242150000.00,
       "temp_core": 58,
       "temp_mem": 60,
-      "power_w": 133.6,
-      "efficiency": 1786526.95,
+      "power_w": 128.1,
+      "efficiency": 1890320.06,
       "fan_pct": -1,
       "sm_clock_mhz": 1350,
       "thermal_paused": false,
@@ -261,7 +261,7 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
   "total_khs": 12.43820,
   "ar": [30, 0, 0],
   "algo": "mca",
-  "ver": "loominer-1.0.0",
+  "ver": "loominer-1.0.1",
   "uptime": 180,
   "active": true,
   "pool": "stratum+ssl://mca-pool.example.com:8495",

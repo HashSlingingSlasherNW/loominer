@@ -28,7 +28,7 @@ else
       temp: [.devices[].temp_core],
       fan: [.devices[] | (if .fan_pct < 0 then 0 else .fan_pct end)],
       uptime: (.uptime // 0),
-      ver: (.ver // "loominer-1.0.0"),
+      ver: (.ver // "loominer-1.0.1"),
       ar: (.ar // [0, 0, 0]),
       algo: (.algo // "mca"),
       bus_numbers: [.devices[] | ((.pci_bus_id // "0000:00:00.0") | split(":")[1] // "0" | hex_to_dec)]
@@ -45,7 +45,7 @@ else
       temp: [.devices[].temp_core],
       fan: [.devices[] | (if .fan_pct < 0 then 0 else .fan_pct end)],
       uptime: (.uptime // 0),
-      ver: (.ver // "loominer-1.0.0"),
+      ver: (.ver // "loominer-1.0.1"),
       ar: (.ar // [0, 0, 0]),
       algo: (.algo // "mca")
     }')"
