@@ -21,4 +21,4 @@ if [[ ! -x "$BIN_PATH" && -x "${SCRIPT_DIR}/../../loominer" ]]; then
 fi
 
 exec > >(tee -a "${CUSTOM_LOG_BASENAME}.log") 2>&1
-exec stdbuf -oL -eL "$BIN_PATH" "${args[@]}"
+exec stdbuf -oL -eL "$BIN_PATH" --exit-on-gpu-error "${args[@]}"
