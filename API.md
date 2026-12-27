@@ -1,4 +1,4 @@
-# LooMiner HTTP JSON API (`v1.0.1` schema; verified against `src/core/http_api.cpp`)
+# LooMiner HTTP JSON API (`v1.0.2` schema; verified against `src/core/http_api.cpp`)
 
 LooMiner exposes a lightweight, read-only HTTP/1.1 JSON telemetry endpoint bound to loopback by default (`127.0.0.1:4068`).
 
@@ -42,17 +42,33 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
 | `hs_units` | `string` | Hashrate unit for `hs` (`"hs"`). |
 | `total_khs` | `number` | Aggregate rig hashrate in **kH/s** (`sum(hs) / 1000.0`). |
 | `ar` | `[uint, uint, uint]` | User share counters `[accepted, rejected, stale]`. Strictly tracks **user shares only** (dev-fee shares never modify `ar`). |
-| `algo` | `string` | Active algorithm identifier (`"mca"`, `"sha256d_csd"`, `"quantus"`, `"cryptix_ox8"`, `"tenq"`, `"proxima"`, `"qhash"`). |
-| `ver` | `string` | Miner version string (`"loominer-1.0.1"`). |
+| `algo` | `string` | Active algorithm identifier (`"mca"`, `"sha256d_csd"`, `"quantus"`, `"cryptix_ox8"`, `"tenq"`, `"proxima"`, `"qhash"`, `"xhash"`, `"neb"`). |
+| `ver` | `string` | Miner version string (`"loominer-1.0.2"`). |
 | `uptime` | `uint` | Miner uptime in seconds. |
 | `active` | `boolean` | `true` if at least one GPU worker is actively hashing. |
 | `pool` | `string` | Active user Stratum pool URL. |
 | `pool_index` | `int` | Zero-based index of the active user pool (`0` = primary). |
+| `pool_rtt_ms` | `number \| null` | Latest Stratum share-reply RTT in ms (`null` until the first pool share reply arrives). |
+| `pool_rtt_ewma_ms` | `number \| null` | Exponentially weighted moving average Stratum RTT in ms (`null` until the first pool share reply arrives). |
 | `dev_fee_pct` | `number` | Configured dev-fee percentage (`1.00`). |
+| `dev_fee` | `object` | **Additive:** auditable dev-fee accounting object (`target_pct`, `user_hash_sec`, `dev_fee_hash_sec`, `observed_fee_pct`, `windows_completed`, `grace_period_active`). |
 | `cpu_verify_failed` | `uint` | Count of GPU candidates rejected by the CPU share verifier (never submitted). |
 | `dropped_candidates` | `uint` | Count of candidates dropped (stale epoch / bounded queue overflow). |
 | `devices` | `object[]` | Per-GPU telemetry and status objects in `PCI_BUS_ID` order. |
-| `dual` | `object` | **Additive (present only in dual-mining mode):** secondary lane summary (`algo`, `pool`, `pool_index`, `hs[]`, `hs_units`, `total_khs`, `ar[]`, `ratio[]`, `dev_fee_pct`, `active`, `dual_auto_tuning`). |
+| `dual` | `object` | **Additive (present only in dual-mining mode):** secondary lane summary (`algo`, `pool`, `pool_index`, `pool_rtt_ms`, `pool_rtt_ewma_ms`, `hs[]`, `hs_units`, `total_khs`, `ar[]`, `ratio[]`, `dev_fee_pct`, `dev_fee`, `active`, `dual_auto_tuning`). |
+
+### `dev_fee` Object Fields (Top-Level & `dual.dev_fee`)
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `target_pct` | `number` | Configured target dev-fee percentage (`1.00`). |
+| `user_hash_sec` | `number` | Cumulative active user-lane hashing seconds accrued. |
+| `dev_fee_hash_sec` | `number` | Cumulative active dev-fee hashing seconds accrued. |
+| `observed_fee_pct` | `number` | Observed fee percentage across accrued active hashing time. |
+| `windows_completed` | `uint` | Number of completed dev-fee windows. |
+| `grace_period_active` | `boolean` | `true` during the initial `300s` startup grace period. |
+
+> **Backwards Compatibility:** All `v1.0.2` telemetry fields (`pool_rtt_ms`, `pool_rtt_ewma_ms`, `dev_fee`, `devices[].throttle_mask`, `devices[].throttle_reasons`, `dual.pool_rtt_ms`, `dual.pool_rtt_ewma_ms`, `dual.dev_fee`) are strictly additive. Existing HiveOS `h-stats.sh` and `rigd` consumers continue working unchanged.
 
 ### `devices[]` Element Fields
 
@@ -68,6 +84,8 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
 | `efficiency` | `number` | Efficiency in **H/s/W** (`hs / power_w`, or `0.0` if `power_w == 0`). |
 | `fan_pct` | `int` | Fan speed percentage (`-1` on passive datacenter cards or if unavailable). |
 | `sm_clock_mhz` | `int` | Current SM clock frequency in MHz (`-1` if unavailable). |
+| `throttle_mask` | `string` | **Additive:** NVML clock-event / throttle bitmask formatted as lowercase hex string (e.g. `"0x0"`). |
+| `throttle_reasons` | `string[]` | **Additive:** decoded active NVML throttle reasons (`"sw_power_cap"`, `"hw_thermal_slowdown"`, `"sw_thermal_slowdown"`, `"hw_slowdown"`, `"hw_power_brake"`, `"sync_boost"`, `"applications_clocks_setting"`, `"gpu_idle"`). |
 | `thermal_paused` | `boolean` | `true` when GPU hashing is paused by `--temp-stop` / `--temp-start`. |
 | `active` | `boolean` | `true` when the GPU worker is actively executing hashes. |
 | `kernel` | `string` | Selected CUDA kernel variant (`"sm70-fused-k8"`, `"sm70-fused-k4-trig3"`, `"sm70-legacy-s1"`, `"quantus-qpow-volta"`, `"cryptix-ox8-volta"`, `"sm70-sass-hpb8"`, `"sm70-rolled-hpb8"`, `"proxima-blake2b-volta"`, `"qhash-fp32-volta"`, etc.). |
@@ -91,12 +109,22 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
   "total_khs": 12.65090,
   "ar": [142, 0, 0],
   "algo": "mca",
-  "ver": "loominer-1.0.1",
+  "ver": "loominer-1.0.2",
   "uptime": 3604,
   "active": true,
   "pool": "stratum+ssl://pool.example.com:8495",
   "pool_index": 0,
+  "pool_rtt_ms": 42.3,
+  "pool_rtt_ewma_ms": 41.8,
   "dev_fee_pct": 1.00,
+  "dev_fee": {
+    "target_pct": 1.00,
+    "user_hash_sec": 3574.00,
+    "dev_fee_hash_sec": 30.00,
+    "observed_fee_pct": 0.83,
+    "windows_completed": 0,
+    "grace_period_active": false
+  },
   "cpu_verify_failed": 0,
   "dropped_candidates": 0,
   "devices": [
@@ -111,6 +139,8 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
       "efficiency": 83.73,
       "fan_pct": -1,
       "sm_clock_mhz": 1350,
+      "throttle_mask": "0x0",
+      "throttle_reasons": [],
       "thermal_paused": false,
       "active": true,
       "kernel": "sm70-fused-k8",
@@ -130,12 +160,22 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
   "total_khs": 46.80230,
   "ar": [618, 0, 1],
   "algo": "mca",
-  "ver": "loominer-1.0.1",
+  "ver": "loominer-1.0.2",
   "uptime": 7210,
   "active": true,
   "pool": "stratum+ssl://pool.example.com:8495",
   "pool_index": 0,
+  "pool_rtt_ms": 38.6,
+  "pool_rtt_ewma_ms": 39.1,
   "dev_fee_pct": 1.00,
+  "dev_fee": {
+    "target_pct": 1.00,
+    "user_hash_sec": 7150.00,
+    "dev_fee_hash_sec": 60.00,
+    "observed_fee_pct": 0.83,
+    "windows_completed": 1,
+    "grace_period_active": false
+  },
   "cpu_verify_failed": 0,
   "dropped_candidates": 0,
   "devices": [
@@ -150,6 +190,8 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
       "efficiency": 243.29,
       "fan_pct": -1,
       "sm_clock_mhz": 1350,
+      "throttle_mask": "0x0",
+      "throttle_reasons": [],
       "thermal_paused": false,
       "active": true,
       "kernel": "sm70-fused-k8",
@@ -167,6 +209,8 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
       "efficiency": 244.31,
       "fan_pct": -1,
       "sm_clock_mhz": 1350,
+      "throttle_mask": "0x0",
+      "throttle_reasons": [],
       "thermal_paused": false,
       "active": true,
       "kernel": "sm70-fused-k8",
@@ -184,6 +228,8 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
       "efficiency": 83.73,
       "fan_pct": -1,
       "sm_clock_mhz": 1350,
+      "throttle_mask": "0x0",
+      "throttle_reasons": [],
       "thermal_paused": false,
       "active": true,
       "kernel": "sm70-fused-k8",
@@ -201,6 +247,8 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
       "efficiency": 83.54,
       "fan_pct": -1,
       "sm_clock_mhz": 1350,
+      "throttle_mask": "0x0",
+      "throttle_reasons": [],
       "thermal_paused": false,
       "active": true,
       "kernel": "sm70-fused-k8",
@@ -222,12 +270,22 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
   "total_khs": 242150.00000,
   "ar": [24, 0, 0],
   "algo": "cryptix_ox8",
-  "ver": "loominer-1.0.1",
+  "ver": "loominer-1.0.2",
   "uptime": 900,
   "active": true,
   "pool": "stratum+tcp://pool.example.com:3333",
   "pool_index": 0,
+  "pool_rtt_ms": null,
+  "pool_rtt_ewma_ms": null,
   "dev_fee_pct": 1.00,
+  "dev_fee": {
+    "target_pct": 1.00,
+    "user_hash_sec": 900.00,
+    "dev_fee_hash_sec": 0.00,
+    "observed_fee_pct": 0.00,
+    "windows_completed": 0,
+    "grace_period_active": false
+  },
   "cpu_verify_failed": 0,
   "dropped_candidates": 0,
   "devices": [
@@ -242,6 +300,8 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
       "efficiency": 1890320.06,
       "fan_pct": -1,
       "sm_clock_mhz": 1350,
+      "throttle_mask": "0x0",
+      "throttle_reasons": [],
       "thermal_paused": false,
       "active": true,
       "kernel": "cryptix-ox8-volta",
@@ -261,12 +321,22 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
   "total_khs": 12.43820,
   "ar": [30, 0, 0],
   "algo": "mca",
-  "ver": "loominer-1.0.1",
+  "ver": "loominer-1.0.2",
   "uptime": 180,
   "active": true,
   "pool": "stratum+ssl://mca-pool.example.com:8495",
   "pool_index": 0,
+  "pool_rtt_ms": 40.2,
+  "pool_rtt_ewma_ms": 40.5,
   "dev_fee_pct": 1.00,
+  "dev_fee": {
+    "target_pct": 1.00,
+    "user_hash_sec": 180.00,
+    "dev_fee_hash_sec": 0.00,
+    "observed_fee_pct": 0.00,
+    "windows_completed": 0,
+    "grace_period_active": true
+  },
   "cpu_verify_failed": 0,
   "dropped_candidates": 0,
   "devices": [
@@ -281,6 +351,8 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
       "efficiency": 80.72,
       "fan_pct": -1,
       "sm_clock_mhz": 1350,
+      "throttle_mask": "0x0",
+      "throttle_reasons": [],
       "thermal_paused": false,
       "active": true,
       "kernel": "sm70-fused-k8",
@@ -296,12 +368,22 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
     "algo": "sha256d_csd",
     "pool": "stratum+tcp://csd-pool.example.com:3333",
     "pool_index": 0,
+    "pool_rtt_ms": 28.4,
+    "pool_rtt_ewma_ms": 29.0,
     "hs": [147240000.00],
     "hs_units": "hs",
     "total_khs": 147240.00000,
     "ar": [12, 0, 0],
     "ratio": [120],
     "dev_fee_pct": 1.00,
+    "dev_fee": {
+      "target_pct": 1.00,
+      "user_hash_sec": 180.00,
+      "dev_fee_hash_sec": 0.00,
+      "observed_fee_pct": 0.00,
+      "windows_completed": 0,
+      "grace_period_active": true
+    },
     "active": true,
     "dual_auto_tuning": false
   }

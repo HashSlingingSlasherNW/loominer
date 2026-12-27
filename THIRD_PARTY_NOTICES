@@ -115,7 +115,7 @@ The following host OS shared libraries are dynamically linked and NOT bundled:
 ================================================================================
 
 The proof-of-work verifiers, GPU kernels, wire protocol clients, and address
-validators for all 7 supported algorithms are clean-room implementations derived
+validators for all 9 supported algorithms are clean-room implementations derived
 from the public upstream specifications, reference implementations, and test
 vectors listed below (not bundled as third-party libraries).
 
@@ -235,7 +235,43 @@ specific language governing permissions and limitations under the License.
   specification, fixed-point quantization rules, activation timestamps, and
   genesis test vector)
 
-3.8 Standard Cryptographic & Encoding Specifications
+3.8 Parallax (`xhash` — `LAX`)
+--------------------------------------------------------------------------------
+- https://github.com/ParallaxProtocol/xhash
+  (`1af5ecfa5ff2143ddaae55d9db7b8809af9578e4`, Apache License 2.0 — XHash PoW
+  specification, FIPS 202 SHA3-256/512, octet-wise FNV-1, prime sizing, and
+  official test vectors; Copyright 2018-2019 Pawel Bylica / ParallaxProtocol
+  contributors)
+- Standard `EthereumStratum/1.0.0`, `ETHPROXY`, and `STRATUM` JSON-RPC wire
+  protocols (clean-room interoperability only; zero GPL-3.0 code consulted or
+  copied)
+
+Apache License, Version 2.0 terms apply to the upstream `ParallaxProtocol/xhash`
+reference (https://www.apache.org/licenses/LICENSE-2.0).
+
+3.9 Neural Engine Byte (`neb` — `nebhash` v2 KEP1)
+--------------------------------------------------------------------------------
+- https://github.com/SilasEigen/neb
+  (`2640e4c43a8db5a168accf7191d5aa3693468fb3`, Apache License 2.0 — `nebhash` v2
+  KEP1 specification, combined-ticket specification, `neb-pool/1` wire protocol,
+  reference arithmetic, and official test vectors; `docs/miner-integration.md:5`
+  explicitly permits kernel reuse under Apache-2.0, including in closed-source
+  miners)
+
+Copyright (c) SilasEigen and NEB contributors
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+this file except in compliance with the License. You may obtain a copy of the
+License at:
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied. See the License for the
+specific language governing permissions and limitations under the License.
+
+3.10 Standard Cryptographic & Encoding Specifications
 --------------------------------------------------------------------------------
 Clean-room implementations reference the following public standards:
 - FIPS 180-4 — Secure Hash Standard (SHA-256)
