@@ -4,7 +4,7 @@
 
 | Version | Status | Notes |
 | :--- | :---: | :--- |
-| `v1.0.x` | Supported | Active security, protocol, and Volta `sm_70` maintenance (`v1.0.2` current) |
+| `v1.0.x` | Supported | Active security, protocol, and Volta `sm_70` maintenance (`v1.0.3` current) |
 | `< v1.0.0` | Unsupported | Pre-release / private development builds |
 
 ---
@@ -20,7 +20,7 @@ Please report security vulnerabilities **exclusively via GitHub Private Vulnerab
 
 ## Security Architecture & Release Guarantees
 
-LooMiner `v1.0.2` supports **9 solo algorithms** (`tenq`, `xhash`, `neb`, `quantus`, `proxima`, `qhash`, `cryptix_ox8`, `mca`, `sha256d_csd`) and **8 dual-mining pairs** (`xhash+{quantus,qhash,proxima,csd}` and `mca+{csd,quantus,qhash,proxima}`) on NVIDIA Volta (`sm_70`):
+LooMiner `v1.0.3` supports **9 solo algorithms** (`tenq`, `xhash`, `neb`, `quantus`, `proxima`, `qhash`, `cryptix_ox8`, `mca`, `sha256d_csd`) and **8 dual-mining pairs** (`xhash+{quantus,qhash,proxima,csd}` and `mca+{csd,quantus,qhash,proxima}`) on NVIDIA Volta (`sm_70`):
 
 1. **Transport Security (Strict TLS + Post-Quantum TLS 1.3):**
    - Statically links **OpenSSL `3.5.10`** (`libssl.a` / `libcrypto.a`) with zero runtime `libssl.so` or `libcrypto.so` dependency.
@@ -48,28 +48,28 @@ LooMiner `v1.0.2` supports **9 solo algorithms** (`tenq`, `xhash`, `neb`, `quant
 
 ---
 
-## Shipped Release Archive Contents (`v1.0.2`)
+## Shipped Release Archive Contents (`v1.0.3`)
 
 Both archives contain the exact same byte-identical stripped `loominer` ELF binary.
 
-### `loominer-1.0.2-linux-x86_64-sm70.tar.gz` (12 files)
+### `loominer-1.0.3-linux-x86_64-sm70.tar.gz` (12 files)
 
 ```text
-loominer-1.0.2-linux-x86_64-sm70/API.md
-loominer-1.0.2-linux-x86_64-sm70/CHANGELOG.md
-loominer-1.0.2-linux-x86_64-sm70/LICENSE
-loominer-1.0.2-linux-x86_64-sm70/README.md
-loominer-1.0.2-linux-x86_64-sm70/SECURITY.md
-loominer-1.0.2-linux-x86_64-sm70/THIRD_PARTY_NOTICES
-loominer-1.0.2-linux-x86_64-sm70/allowed_signers
-loominer-1.0.2-linux-x86_64-sm70/loominer
-loominer-1.0.2-linux-x86_64-sm70/packaging/hiveos/h-config.sh
-loominer-1.0.2-linux-x86_64-sm70/packaging/hiveos/h-manifest.conf
-loominer-1.0.2-linux-x86_64-sm70/packaging/hiveos/h-run.sh
-loominer-1.0.2-linux-x86_64-sm70/packaging/hiveos/h-stats.sh
+loominer-1.0.3-linux-x86_64-sm70/API.md
+loominer-1.0.3-linux-x86_64-sm70/CHANGELOG.md
+loominer-1.0.3-linux-x86_64-sm70/LICENSE
+loominer-1.0.3-linux-x86_64-sm70/README.md
+loominer-1.0.3-linux-x86_64-sm70/SECURITY.md
+loominer-1.0.3-linux-x86_64-sm70/THIRD_PARTY_NOTICES
+loominer-1.0.3-linux-x86_64-sm70/allowed_signers
+loominer-1.0.3-linux-x86_64-sm70/loominer
+loominer-1.0.3-linux-x86_64-sm70/packaging/hiveos/h-config.sh
+loominer-1.0.3-linux-x86_64-sm70/packaging/hiveos/h-manifest.conf
+loominer-1.0.3-linux-x86_64-sm70/packaging/hiveos/h-run.sh
+loominer-1.0.3-linux-x86_64-sm70/packaging/hiveos/h-stats.sh
 ```
 
-### `loominer-1.0.2_hiveos_sm70.tar.gz` (7 files)
+### `loominer-1.0.3_hiveos_sm70.tar.gz` (7 files)
 
 ```text
 loominer/LICENSE
@@ -85,7 +85,7 @@ loominer/loominer
 
 ## Release Integrity & Signing Key
 
-Every official `v1.0.2` release publishes **7 assets**: `loominer-1.0.2-linux-x86_64-sm70.tar.gz`, `loominer-1.0.2_hiveos_sm70.tar.gz`, `SHA256SUMS`, `SHA256SUMS.sig`, `allowed_signers`, `manifest.json`, and `manifest.json.sig`. Release notes include VirusTotal scan permalinks for both `.tar.gz` archives and the unpacked `loominer` binary.
+Every official `v1.0.3` release publishes **7 assets**: `loominer-1.0.3-linux-x86_64-sm70.tar.gz`, `loominer-1.0.3_hiveos_sm70.tar.gz`, `SHA256SUMS`, `SHA256SUMS.sig`, `allowed_signers`, `manifest.json`, and `manifest.json.sig`. Release notes include VirusTotal scan permalinks for both `.tar.gz` archives and the unpacked `loominer` binary.
 
 - **Release Signing Key (`ED25519`):** `SHA256:/uBWuDFnhL9tWn4sk/6uhzLLMLZzvmFbGDLHm20FZnA` (`release@loominer`, namespace `loominer-release`, public key in [`allowed_signers`](allowed_signers))
 

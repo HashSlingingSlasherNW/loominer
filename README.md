@@ -5,7 +5,7 @@
 **A CUDA miner tuned for NVIDIA Volta. Nine algorithms, one binary, flat 1% dev fee.**<br />
 Tesla V100 · CMP 100-210 · Quadro GV100 · TITAN V
 
-<a href="https://github.com/HashSlingingSlasherNW/loominer/releases/tag/v1.0.2"><img src="https://img.shields.io/badge/Release-v1.0.2-00E676?style=flat-square&labelColor=090C0F" alt="Release v1.0.2" /></a>
+<a href="https://github.com/HashSlingingSlasherNW/loominer/releases/tag/v1.0.3"><img src="https://img.shields.io/badge/Release-v1.0.3-00E676?style=flat-square&labelColor=090C0F" alt="Release v1.0.3" /></a>
 <a href="#requirements"><img src="https://img.shields.io/badge/GPU-NVIDIA%20Volta-00E676?style=flat-square&labelColor=090C0F" alt="GPU: NVIDIA Volta" /></a>
 <a href="#requirements"><img src="https://img.shields.io/badge/OS-Ubuntu%2022.04%2B-1E293B?style=flat-square&labelColor=090C0F" alt="OS: Ubuntu 22.04+" /></a>
 <a href="#dev-fee"><img src="https://img.shields.io/badge/Dev%20Fee-1.0%25-1E293B?style=flat-square&labelColor=090C0F" alt="Dev fee: 1.0%" /></a>
@@ -21,31 +21,31 @@ The mining kernels are original clean-room work, and the release is signed and n
 
 | Coin | Algorithm (`-a`) | Tesla V100 (80 SM) | CMP 100-210 (68 SM) |
 | :--- | :--- | ---: | ---: |
-| Tenrai (TRAI) | `tenq` | **5.04 MH/s** | **4.82 MH/s** |
-| Parallax (LAX) | `xhash` | **81.79 MH/s** | **79.79 MH/s**\* |
-| Neural Engine Byte (NEB)† | `neb` | **582.63 MH/s** | **494.97 MH/s** |
-| Quantus (QUAN) | `quantus` | **468.72 MH/s** | **398.08 MH/s** |
-| Proxima (PROX) | `proxima` | **4.20 GH/s** | **3.55 GH/s** |
-| Qubitcoin (QTC) | `qhash` | **1,748.87 MH/s** | **1,494.80 MH/s** |
-| Cryptix (CPAY) | `cryptix_ox8` | **242.15 MH/s** | **207.22 MH/s** |
-| MercaHash V2 (MCA) | `mca` | **12.70 kH/s** | **10.90 kH/s** |
-| Compute Substrate (CSD) | `sha256d_csd` | **2.75 GH/s** | **2.35 GH/s** |
+| Tenrai (TRAI) | `tenq` | **5.03 MH/s** | **4.82 MH/s** |
+| Parallax (LAX) | `xhash` | **80.97 MH/s** | **79.66 MH/s** |
+| Neural Engine Byte (NEB)† | `neb` | **962.95 MH/s** | **864.00 MH/s** |
+| Quantus (QUAN) | `quantus` | **468.09 MH/s** | **398.60 MH/s** |
+| Proxima (PROX) | `proxima` | **4.20 GH/s** | **3.60 GH/s** |
+| Qubitcoin (QTC) | `qhash` | **1,758.24 MH/s** | **1,495.31 MH/s** |
+| Cryptix (CPAY) | `cryptix_ox8` | **258.38 MH/s** | **220.44 MH/s** |
+| MercaHash V2 (MCA) | `mca` | **12.67 kH/s** | **10.85 kH/s** |
+| Compute Substrate (CSD) | `sha256d_csd` | **2.77 GH/s** | **2.39 GH/s** |
 
-Measured at locked `1350 / 810 MHz` (`250 W` PL). Parallax (`xhash`) is measured at Epoch 85 (V100 Gate 3 live steady-state `81.79 MH/s`, `--bench 15`: `81.46 MH/s`; \* CMP 100-210 figures measured pre-Gate-3/4). Proxima (`proxima`) shows the aligned-504B rate. See [Benchmarks](#benchmarks) for power, efficiency, and test conditions.
+Measured fresh on `v1.0.3` at locked `1350 / 810 MHz` (`250 W` PL, `SwPowerCap = 0`). Parallax (`xhash`) is measured at Epoch 85 (`--bench 15`). Proxima (`proxima`) shows the aligned-504B rate. See [Benchmarks](#benchmarks) for power, efficiency, and test conditions.
 
-† **NEB (`neb`):** Figures show trained mainnet selective screening (`22.75%`/`12.22%` `L=2`). In Eval-All (`--neb-no-skip`) mode, throughput is **11.79 MH/s** (V100) / **10.07 MH/s** (CMP 100-210); in worst-case/compact dense mode (`2,817 B` / `1,793 B`), throughput is **7.08–7.90 MH/s** (V100) / **6.17–6.75 MH/s** (CMP 100-210).
+† **NEB (`neb`) — `NEB_SPLIT_CLI_MISSING`:** Figures show post-Block-30,420 **combined-ticket** mainnet selective screening (`M0=3050/13404`, `22.75%`, `L=2`, `1793B`, `fmt=0/0/0/0` | `M1=866/7089`, `12.22%`, `L=3`, `2465B`, `fmt=1/1/1/1` | `P_joint=0.2275`, default sync `k=3` **`3,491.12 MiB` / `~3.4 GiB`** VRAM, tunable with `--neb-table-gb`). The `v1.0.3` CLI does not yet expose standalone **Kepler (Slot 0)** or **TESS (Slot 1)** `--bench` flags (`NEB_SPLIT_CLI_MISSING`), so per-slot hashrates are not reported separately. In Eval-All (`--neb-no-skip`) mode, combined-ticket throughput is **12.48 MH/s** (V100) / **10.67 MH/s** (CMP 100-210); in dense (`1,793 B`) mode, throughput is **7.90–7.91 MH/s** (V100) / **6.72–6.75 MH/s** (CMP 100-210).
 
 ## Quick Start
 
 **1. Download and extract**
 
 ```bash
-wget https://github.com/HashSlingingSlasherNW/loominer/releases/download/v1.0.2/loominer-1.0.2-linux-x86_64-sm70.tar.gz
-wget https://github.com/HashSlingingSlasherNW/loominer/releases/download/v1.0.2/SHA256SUMS
+wget https://github.com/HashSlingingSlasherNW/loominer/releases/download/v1.0.3/loominer-1.0.3-linux-x86_64-sm70.tar.gz
+wget https://github.com/HashSlingingSlasherNW/loominer/releases/download/v1.0.3/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 
-tar -xzf loominer-1.0.2-linux-x86_64-sm70.tar.gz
-cd loominer-1.0.2-linux-x86_64-sm70
+tar -xzf loominer-1.0.3-linux-x86_64-sm70.tar.gz
+cd loominer-1.0.3-linux-x86_64-sm70
 ```
 
 The checksum catches a damaged download. To confirm the release came from us, also [verify the signature](#verify-the-release-signature).
@@ -129,29 +129,30 @@ Give LooMiner the pool's CA certificate:
 | **GPU** | NVIDIA Volta (`sm_70`): Tesla V100 (12, 16 or 32 GB), CMP 100-210, Quadro GV100, TITAN V |
 | **OS** | Ubuntu 22.04 or a compatible x86_64 Linux with GLIBC 2.34 or newer |
 | **NVIDIA driver** | 550.54.14 or newer recommended, 525.60.13 minimum |
-| **GPU memory** | Tenrai uses about 4.6 GiB per GPU (`2 GiB+` epoch dataset + pre-build buffers); Parallax uses `~1.7 GiB` DAG + `8 MiB`/epoch; NEB needs the mainnet [`neb-datasets.bin`](https://github.com/SilasEigen/neb/releases/download/v1.2.0/neb-datasets.bin) file (`16.1 MiB`, read-only, SHA-256 `57e22a4b8aacecb2ebae62f76307ddccb04198ed5c4ba15c1dee90ca7a7c2174`) |
+| **GPU memory** | Tenrai uses about `4.6 GiB` per GPU (`2 GiB+` epoch dataset + pre-build buffers); NEB uses `~3.4 GiB` (`3,491.12 MiB`) with default sync `k=3` digest tables (cap with `--neb-table-gb GB`, `0` disables `k=3`) and needs the mainnet [`neb-datasets.bin`](https://github.com/SilasEigen/neb/releases/download/v1.2.0/neb-datasets.bin) file (`16.1 MiB`, read-only, SHA-256 `57e22a4b8aacecb2ebae62f76307ddccb04198ed5c4ba15c1dee90ca7a7c2174`); Parallax uses `~1.7 GiB` DAG + `8 MiB`/epoch |
 
-You don't need the CUDA toolkit or a separate OpenSSL. LooMiner targets NVIDIA `sm_70`–`sm_120` with Volta (`sm_70`) as the primary optimization focus (`v1.0.2` ships pure `sm_70` cubins with `0` PTX and `0` register spills). Other GPU generations are skipped with a warning; Turing through Blackwell (`sm_75`–`sm_120`) support is planned for `v1.1.0+`.
+You don't need the CUDA toolkit or a separate OpenSSL. LooMiner targets NVIDIA `sm_70`–`sm_120` with Volta (`sm_70`) as the primary optimization focus (`v1.0.3` ships `11` pure `sm_70` cubins with `0` PTX and `0` register spills). Other GPU generations are skipped with a warning; Turing through Blackwell (`sm_75`–`sm_120`) support is planned for `v1.1.0+`.
 
 ## Benchmarks
 
-One GPU, locked at `1350 MHz` core and `810 MHz` HBM2 memory (`250 W` power limit). Power is steady-state NVML sensor telemetry.
+One GPU, locked at `1350 MHz` core and `810 MHz` HBM2 memory (`250 W` power limit, `SwPowerCap = 0`). Power is steady-state in-app NVML sensor telemetry (see expanded table for external NVML readings).
 
 | Algorithm | Tesla V100-PCIE-12GB (80 SM) | Power | CMP 100-210 (68 SM) | Power\* |
 | :--- | ---: | ---: | ---: | ---: |
-| `tenq` | **5.04 MH/s** | 172.0 W | **4.82 MH/s** | 165.3 W |
-| `xhash` (Epoch 85) | **81.79 MH/s** | 151.9 W | **79.79 MH/s**† | 159.9 W |
-| `neb` (mainnet screen) | **582.63 MH/s** | 159.1 W | **494.97 MH/s** | 147.9 W |
-| `quantus` | **468.72 MH/s** | 170.7 W | **398.08 MH/s** | 155.0 W |
-| `proxima` (aligned-504B) | **4.20 GH/s** | 138.9 W | **3.55 GH/s** | 127.3 W |
-| `proxima` (ordinary-369B) | **3.01 GH/s** | 153.7 W | **2.51 GH/s** | 136.1 W |
-| `qhash` | **1,748.87 MH/s** | 137.6 W | **1,494.80 MH/s** | 134.1 W |
-| `cryptix_ox8` | **242.15 MH/s** | 128.1 W | **207.22 MH/s** | 124.1 W |
-| `mca` | **12.70 kH/s** | 151.1 W | **10.90 kH/s** | 141.9 W |
-| `sha256d_csd` | **2.75 GH/s** | 112.2 W | **2.35 GH/s** | 117.9 W |
+| `tenq` | **5.03 MH/s** | 182.4 W | **4.82 MH/s** | 171.0 W |
+| `xhash` (Epoch 85) | **80.97 MH/s** | 168.7 W | **79.66 MH/s** | 162.7 W |
+| `neb` (mainnet screen, combined)† | **962.95 MH/s** | 190.7 W | **864.00 MH/s** | 169.4 W |
+| `quantus` | **468.09 MH/s**‡ | 184.1 W | **398.60 MH/s** | 157.2 W |
+| `proxima` (aligned-504B) | **4.20 GH/s** | 149.5 W | **3.60 GH/s** | 131.0 W |
+| `proxima` (ordinary-369B) | **3.01 GH/s** | 165.8 W | **2.55 GH/s** | 139.3 W |
+| `qhash` | **1,758.24 MH/s** | 159.5 W | **1,495.31 MH/s** | 136.2 W |
+| `cryptix_ox8` | **258.38 MH/s** | 148.4 W | **220.44 MH/s** | 129.4 W |
+| `mca` | **12.67 kH/s** | 162.5 W | **10.85 kH/s** | 141.3 W |
+| `sha256d_csd` | **2.77 GH/s** | 137.3 W | **2.39 GH/s** | 117.3 W |
 
 \* **CMP 100-210 (`10de:1d84`) NVML power:** Power sensors on some CMP 100-210 cards and board revisions vary or read low. Use a wall meter for true rig-level efficiency.
-† **Pre-Gate-3/4 CMP 100-210 measurement:** Existing CMP 100-210 `xhash` and dual-mining rows were measured pre-Gate-3/4 (production CMP cards were not paused for re-measurement).
+† **NEB (`neb`) `NEB_SPLIT_CLI_MISSING`:** Combined-ticket mainnet screening rate (`3,491.12 MiB` VRAM). Standalone Kepler (Slot 0) / TESS (Slot 1) `--bench` flags are not yet in the CLI.
+‡ **Quantus (`quantus`) cool reference:** Cool single-run `04:00.0` verification (`34°C` core) measured **469.41 MH/s** wall / **469.57 MH/s** GPU-only (`p50 = 59.485 ms`).
 
 Proxima runs at the faster aligned rate when the pool supports `proxima.aligned-tail.v1`. LooMiner negotiates this automatically.
 
@@ -160,77 +161,83 @@ To test your own card, run `./loominer -a tenq --bench 15`. Benchmarks need no p
 <details>
 <summary><strong>Full power, efficiency, kernel details and overclocked results</strong></summary>
 
-All rows below are locked at **`1350 / 810 MHz` (`250 W` PL)** with `0` register spills (`LOCAL:0`). Tesla V100 and CMP 100-210 tables are strictly separated.
+All rows below are locked at **`1350 / 810 MHz` (`250 W` PL, `SwPowerCap = 0`)** with `0` register spills (`LOCAL:0`). Tesla V100 (`80` SM) and CMP 100-210 (`68` SM) tables are strictly separated.
 
 #### Tesla V100-PCIE-12GB (`80` SM)
 
-| Algorithm / Profile | Hashrate | Power (NVML) | Efficiency | Kernel and notes |
+| Algorithm / Profile | Hashrate | Power (in-app / ext NVML) | Efficiency | Kernel and notes |
 | :--- | ---: | ---: | ---: | :--- |
-| `tenq` (`TRAI`)† | **5.04 MH/s** | 172.0 W | 29.28 kH/s/W | `sm70-sass-hpb8` Step 4, `72` regs, `32,768 B` SMEM, `3 blks/SM`, `0` spills, `kTileHashes=8` `uint4` `STG/LDG.E.128`, `WHILE+IF` graph (`1.39%` CPU), `~4.6 GiB` VRAM, PQ-TLS `X25519MLKEM768` |
-| `xhash` (`LAX`, Epoch 85) | **81.79 MH/s** | 151.9 W | 0.538 MH/s/W | Barrett32 + 11-SASS FNV1 `v0.cg`, Gate 3 blocking `done_ev` watcher + 2-slot solo pipe (`81.79 MH/s` live steady, `81.46 MH/s` `--bench 15`), `0` spills, `1.62%` CPU, `~1.7 GiB` DAG |
-| `neb` (`mainnet` screening, `L=2`) | **582.63 MH/s** | 159.1 W | 3,661.49 kH/s/W | `neb_volta` 1-warp/nonce packed `int4`/`int8`/`int12` Slot-Split, `0` spills, `2.45%` CPU, `176.34 MiB` VRAM (`3.257 GH/s` raw) |
-| `neb` (`mature` screening, `stress-2%`, `L=3`) | **1,754.68 MH/s** | 152.7 W | 11,490.14 kH/s/W | Selective screening (`1.756 GH/s` raw), `2.73%` CPU, `131.49 MiB` VRAM |
-| `neb` (`mainnet` Eval-All, `--neb-no-skip`) | **11.79 MH/s** | 106.6 W | 110.62 kH/s/W | `11.7870 MH/s` median eff, `3.13%` CPU, `176.34 MiB` VRAM |
-| `neb` (`dense` `1,793 B`, `0/0/0/0`) | **7.90 MH/s** | 163.6 W | 48.32 kH/s/W | `7.9036 MH/s` median eff, `2.29%` CPU, `51.13 MiB` VRAM |
-| `neb` (`dense` `2,817 B`, `2/2/2/1`) | **7.08 MH/s** | 176.7 W | 40.09 kH/s/W | `7.0808 MH/s` median eff, `2.19%` CPU, `71.14 MiB` VRAM |
-| `quantus` (`QUAN`) | **468.72 MH/s** | 170.7 W | 2.75 MH/s/W | Hand-scheduled `sm_70` SASS (`64` regs, `2,450` insns, `0` spills) |
-| `proxima` (`PROX`, aligned-504B) | **4.20 GH/s** | 138.9 W | 30.21 MH/s/W | `proxima-blake2b-volta` (`psass.py` `Y=16` L0I lockstep), `0` spills, `proxima.aligned-tail.v1` |
-| `proxima` (`PROX`, ordinary-369B) | **3.01 GH/s** | 153.7 W | 19.58 MH/s/W | `proxima-blake2b-volta` generic `K_XU=2`, `0` spills |
-| `qhash` (`QTC`) | **1,748.87 MH/s** | 137.6 W | 12.71 MH/s/W | `qhash-fp32-volta`, rolled SHA-256 + `O(16)` SMEM trig LUT, `0` spills, exact FP64 CPU verify |
-| `cryptix_ox8` (`CPAY`) | **242.15 MH/s** | 128.1 W | 1.89 MH/s/W | `optB2-reg-512t-1blk`, `104` regs, `1 blk/SM`, `0` spills |
-| `mca` (`MCA`) | **12.70 kH/s** | 151.1 W | 84.0 H/s/W | `sm70-fused-k8-trig6`, `batch=960`, `0` spills |
-| `sha256d_csd` (`CSD`) | **2.75 GH/s** | 112.2 W | 24.5 MH/s/W | `40` regs, `0` spills; live-pool verified & dual secondary |
+| `tenq` (`TRAI`)† | **5.03 MH/s** | 182.4 W / 159.9 W | 27.59 kH/s/W | `sm70-sass-hpb8`, `72` regs, `32,768 B` SMEM, `3 blks/SM`, `0` spills, `WHILE+IF` graph (`1.86%` CPU), `~4.6 GiB` VRAM, PQ-TLS `X25519MLKEM768` |
+| `xhash` (`LAX`, Epoch 85) | **80.97 MH/s** | 168.7 W / 150.1 W | 0.480 MH/s/W | Barrett32 + 11-SASS FNV1 `v0.cg`, `done_ev` watcher + 2-slot solo pipe, `0` spills, `2.46%` CPU, `~1.7 GiB` DAG |
+| `neb` (`mainnet` screening, combined, `L=2/3`)‡ | **962.95 MH/s** | 190.7 W / 162.4 W | 5,049.55 kH/s/W | `neb_volta`, sync `k=3` (`3,491.12 MiB` VRAM, `4.2334 GH/s` raw), `0` spills, `3.49%` CPU |
+| `neb` (`mature` screening, `stress-2%`, `L=3/3`) | **2,417.89 MH/s** | 183.9 W / 183.3 W | 13,147.83 kH/s/W | Selective screening (`2.4191 GH/s` raw), `4.14%` CPU, `131.49 MiB` VRAM |
+| `neb` (`mainnet` Eval-All, `--neb-no-skip`) | **12.48 MH/s** | 116.4 W / 115.1 W | 107.19 kH/s/W | `12.4774 MH/s` median eff, `4.06%` CPU, `3,491.12 MiB` VRAM |
+| `neb` (`mature` Eval-All, `stress-2%`, `--neb-no-skip`) | **987.07 MH/s** | 99.2 W / 103.1 W | 9,950.34 kH/s/W | Synthetic stress fixture (`slow` fallback path, `43.86%` CPU), `131.49 MiB` VRAM |
+| `neb` (`dense`, `1,793 B`, `0/0/0/0`) | **7.90 MH/s** | 177.1 W / 176.6 W | 44.62 kH/s/W | `7.9029 MH/s` median eff, `3.09%` CPU, `51.13 MiB` VRAM |
+| `neb` (`dense` int8-conv fixture, `1,793 B`) | **7.91 MH/s** | 146.6 W / 146.0 W | 53.94 kH/s/W | `7.9074 MH/s` median eff, `3.10%` CPU, `51.13 MiB` VRAM |
+| `quantus` (`QUAN`) | **468.09 MH/s** | 184.1 W / 183.9 W | 2.54 MH/s/W | `qsass.py`, `64` regs, `0` spills, `2.59%` CPU (cool single-run `34°C`: `469.41` wall / `469.57` GPU-only) |
+| `proxima` (`PROX`, aligned-504B) | **4,203.00 MH/s** | 149.5 W / 158.1 W | 28.11 MH/s/W | `proxima-blake2b-volta` (`psass.py` `Y=16` L0I lockstep), `0` spills, `2.24%` CPU |
+| `proxima` (`PROX`, ordinary-369B) | **3,008.30 MH/s** | 165.8 W / 158.1 W | 18.14 MH/s/W | `proxima-blake2b-volta` generic `K_XU=2`, `0` spills, `2.38%` CPU |
+| `qhash` (`QTC`) | **1,758.24 MH/s** | 159.5 W / 159.5 W | 11.02 MH/s/W | `qhash-fp32-volta`, rolled SHA-256 + `O(16)` SMEM trig LUT, `0` spills, `2.31%` CPU, exact FP64 CPU verify |
+| `cryptix_ox8` (`CPAY`) | **258.38 MH/s** | 148.4 W / 148.4 W | 1.74 MH/s/W | `640t`, `96` regs, `86,512 B` SMEM, `0` spills, `2.30%` CPU, `OX8_SBOX_QTAB=1` default |
+| `mca` (`MCA`) | **12.67 kH/s** | 162.5 W / 159.7 W | 78.0 H/s/W | `sm70-fused-k8-trig6`, `batch=960`, `0` spills |
+| `sha256d_csd` (`CSD`) | **2,773.85 MH/s** | 137.3 W / 137.3 W | 20.20 MH/s/W | `40` regs, `0` spills, `2.31%` CPU; live-pool verified & dual secondary |
 
-#### NVIDIA CMP 100-210 (`68` SM)\* *(measured pre-Gate-3/4)*
+#### NVIDIA CMP 100-210 (`68` SM)\*
 
-| Algorithm / Profile | Hashrate | Power (NVML) | Efficiency | Kernel and notes |
+| Algorithm / Profile | Hashrate | Power (in-app / ext NVML) | Efficiency | Kernel and notes |
 | :--- | ---: | ---: | ---: | :--- |
-| `tenq` (`TRAI`)† | **4.82 MH/s** | 165.3 W ext (`170.8 W` in-app) | 28.27 kH/s/W | `sm70-sass-hpb8` Step 4 (`4.8193 MH/s`), `72` regs, `3 blks/SM`, `0` spills, `2.02%` CPU |
-| `xhash` (`LAX`, Epoch 85) | **79.79 MH/s** | 159.9 W ext | 0.499 MH/s/W | Same `sm_70` Barrett32 + 11-SASS FNV1 kernel, `0` spills, `1.70%` CPU |
-| `neb` (`mainnet` screening, `L=2`) | **494.97 MH/s** | 147.9 W ext (`143.2 W` in-app) | 3,456.34 kH/s/W | Same `neb_volta` kernel (`2.768 GH/s` raw), `0` spills, `2.43%` CPU, `176.34 MiB` VRAM |
-| `neb` (`mature` screening, `stress-2%`, `L=3`) | **1,495.62 MH/s** | 142.5 W ext (`138.2 W` in-app) | 10,813.82 kH/s/W | Selective screening (`1.496 GH/s` raw), `2.73%` CPU, `131.49 MiB` VRAM |
-| `neb` (`mainnet` Eval-All, `--neb-no-skip`) | **10.07 MH/s** | 101.1 W ext (`98.5 W` in-app) | 102.26 kH/s/W | `10.0723 MH/s` median eff, `3.24%` CPU, `176.34 MiB` VRAM |
-| `neb` (`dense` `1,793 B`, `0/0/0/0`) | **6.75 MH/s** | 152.5 W ext (`148.2 W` in-app) | 45.55 kH/s/W | `6.7504 MH/s` median eff, `2.31%` CPU, `51.13 MiB` VRAM |
-| `neb` (`dense` `2,817 B`, `2/2/2/1`) | **6.17 MH/s** | 167.9 W ext (`162.8 W` in-app) | 37.87 kH/s/W | `6.1667 MH/s` median eff, `2.31%` CPU, `71.14 MiB` VRAM |
-| `quantus` (`QUAN`) | **398.08 MH/s** | 155.0 W | 2.57 MH/s/W | Same `sm_70` SASS kernel (`64` regs, `0` spills) |
-| `proxima` (`PROX`, aligned-504B) | **3.55 GH/s** | 127.3 W | 27.93 MH/s/W | Same `sm_70` SASS kernel (`0` spills) |
-| `proxima` (`PROX`, ordinary-369B) | **2.51 GH/s** | 136.1 W | 18.44 MH/s/W | Same `sm_70` generic `K_XU=2` kernel (`0` spills) |
-| `qhash` (`QTC`) | **1,494.80 MH/s** | 134.1 W | 11.15 MH/s/W | Same `sm_70` FP32 contracted kernel (`0` spills), exact FP64 CPU verify |
-| `cryptix_ox8` (`CPAY`) | **207.22 MH/s** | 124.1 W | 1.67 MH/s/W | Same `sm_70` kernel (`104` regs, `1 blk/SM`, `0` spills) |
-| `mca` (`MCA`) | **10.90 kH/s** | 141.9 W | 76.8 H/s/W | `sm70-fused-k8-trig6`, `batch=816`, `super_k=8`, `13056 MiB` scratchpad |
-| `sha256d_csd` (`CSD`) | **2.35 GH/s** | 117.9 W | 19.95 MH/s/W | Same `sm_70` kernel (`40` regs, `0` spills) |
+| `tenq` (`TRAI`)† | **4.82 MH/s** | 171.0 W / 149.5 W | 28.19 kH/s/W | `sm70-sass-hpb8` (`4.8205 MH/s`), `72` regs, `3 blks/SM`, `0` spills, `2.04%` CPU |
+| `xhash` (`LAX`, Epoch 85) | **79.66 MH/s** | 162.7 W / 146.3 W | 0.490 MH/s/W | Same `sm_70` Barrett32 + 11-SASS FNV1 kernel, `0` spills, `2.58%` CPU |
+| `neb` (`mainnet` screening, combined, `L=2/3`)‡ | **864.00 MH/s** | 169.4 W / 139.2 W | 5,100.36 kH/s/W | Same `neb_volta` kernel (`3.7984 GH/s` raw), sync `k=3` (`3,491.12 MiB` VRAM), `0` spills, `3.44%` CPU |
+| `neb` (`mature` screening, `stress-2%`, `L=3/3`) | **2,057.63 MH/s** | 158.6 W / 159.4 W | 12,973.72 kH/s/W | Selective screening (`2.0586 GH/s` raw), `3.72%` CPU, `131.49 MiB` VRAM |
+| `neb` (`mainnet` Eval-All, `--neb-no-skip`) | **10.67 MH/s** | 100.8 W / 98.6 W | 105.88 kH/s/W | `10.6723 MH/s` median eff, `3.94%` CPU, `3,491.12 MiB` VRAM |
+| `neb` (`mature` Eval-All, `stress-2%`, `--neb-no-skip`) | **900.18 MH/s** | 90.7 W / 91.5 W | 9,924.79 kH/s/W | Synthetic stress fixture (`slow` fallback path, `39.91%` CPU), `131.49 MiB` VRAM |
+| `neb` (`dense`, `1,793 B`, `0/0/0/0`) | **6.72 MH/s** | 149.9 W / 150.5 W | 44.85 kH/s/W | `6.7235 MH/s` median eff, `3.04%` CPU, `51.13 MiB` VRAM |
+| `neb` (`dense` int8-conv fixture, `1,793 B`) | **6.75 MH/s** | 125.5 W / 124.6 W | 53.76 kH/s/W | `6.7474 MH/s` median eff, `2.93%` CPU, `51.13 MiB` VRAM |
+| `quantus` (`QUAN`) | **398.60 MH/s** | 157.2 W / 157.7 W | 2.54 MH/s/W | Same `sm_70` SASS kernel (`64` regs, `0` spills, `2.47%` CPU) |
+| `proxima` (`PROX`, aligned-504B) | **3,597.40 MH/s** | 131.0 W / 134.1 W | 27.46 MH/s/W | Same `sm_70` SASS kernel (`0` spills, `2.32%` CPU) |
+| `proxima` (`PROX`, ordinary-369B) | **2,547.20 MH/s** | 139.3 W / 134.1 W | 18.29 MH/s/W | Same `sm_70` generic `K_XU=2` kernel (`0` spills, `2.26%` CPU) |
+| `qhash` (`QTC`) | **1,495.31 MH/s** | 136.2 W / 136.1 W | 10.98 MH/s/W | Same `sm_70` FP32 contracted kernel (`0` spills, `2.26%` CPU), exact FP64 CPU verify |
+| `cryptix_ox8` (`CPAY`) | **220.44 MH/s** | 129.4 W / 129.3 W | 1.70 MH/s/W | Same `sm_70` kernel (`640t`, `96` regs, `86,512 B` SMEM, `0` spills, `2.23%` CPU) |
+| `mca` (`MCA`) | **10.85 kH/s** | 141.3 W / 129.2 W | 76.8 H/s/W | `sm70-fused-k8-trig6`, `batch=816`, `super_k=8`, `13,056 MiB` scratchpad |
+| `sha256d_csd` (`CSD`) | **2,388.25 MH/s** | 117.3 W / 117.5 W | 20.36 MH/s/W | Same `sm_70` kernel (`40` regs, `0` spills, `2.23%` CPU) |
 
-> \* **CMP 100-210 (`10de:1d84`) NVML Power:** Sensor telemetry varies or reads low across CMP 100-210 board revisions. NEB efficiency uses in-app NVML wattage; use a wall meter for rig-level efficiency.
+> \* **CMP 100-210 (`10de:1d84`) NVML Power:** Sensor telemetry varies or reads low across CMP 100-210 board revisions. Efficiency uses in-app NVML wattage; use a wall meter for rig-level efficiency.
 >
 > † **Tenrai (`tenq`) Separate Overclocked Reference Points (never mixed with `1350 / 810 MHz`):** Tesla V100: `5.20 MH/s` @ `1305 / 877 MHz`, `5.38 MH/s` @ `1350 / 904 MHz`; CMP 100-210: `4.94 MH/s` @ `1305 / 877 MHz`, `5.00 MH/s` @ `1350 / 877 MHz`, `5.10 MH/s` @ `1350 / 904 MHz`.
+>
+> ‡ **NEB Frozen Model / Sparsity Tag & `NEB_SPLIT_CLI_MISSING`:** Mainnet profile uses `M0=3050/13404 (22.75% L=2 1793B fmt=0/0/0/0) M1=866/7089 (12.22% L=3 2465B fmt=1/1/1/1) P_joint=0.2275`, `ds=15.34 MiB`, `tbl+dig+mid=3475.78 MiB`. Standalone Kepler (Slot 0) / TESS (Slot 1) `--bench` flags are not yet implemented (`NEB_SPLIT_CLI_MISSING`).
+>
+> **Tenrai Node Note:** The official Tenrai core node repository (if separate) may be private or inaccessible; `tenq` derives strictly from public `Tenrai-Technologies-Official/*` specifications and test vectors.
 
 </details>
 
 ## HiveOS
 
-`v1.0.2` ships a dedicated HiveOS custom-miner archive (`loominer-1.0.2_hiveos_sm70.tar.gz`) matching HiveOS's `custom-get` layout (`loominer/{loominer,h-manifest.conf,h-config.sh,h-run.sh,h-stats.sh,LICENSE,THIRD_PARTY_NOTICES}`). This layout is pending first live HiveOS rig confirmation; manual copy steps are kept below as a fallback. Your HiveOS image must meet the [requirements](#requirements) above.
+`v1.0.3` ships a dedicated HiveOS custom-miner archive (`loominer-1.0.3_hiveos_sm70.tar.gz`) matching HiveOS's `custom-get` layout (`loominer/{loominer,h-manifest.conf,h-config.sh,h-run.sh,h-stats.sh,LICENSE,THIRD_PARTY_NOTICES}`). Your HiveOS image must meet the [requirements](#requirements) above.
 
 **1. Create a flight sheet with a Custom miner**
 
 | Field | Value |
 | :--- | :--- |
-| Miner name | `loominer` (`CUSTOM_VERSION=1.0.2`) |
-| Installation URL | `https://github.com/HashSlingingSlasherNW/loominer/releases/download/v1.0.2/loominer-1.0.2_hiveos_sm70.tar.gz` |
+| Miner name | `loominer` (`CUSTOM_VERSION=1.0.3`) |
+| Installation URL | `https://github.com/HashSlingingSlasherNW/loominer/releases/download/v1.0.3/loominer-1.0.3_hiveos_sm70.tar.gz` |
 | Hash algorithm | A LooMiner algorithm name, such as `tenq`, `xhash`, or `neb` |
 | Wallet and worker template | `%WAL%.%WORKER_NAME%` |
 | Pool URL | Full address, such as `stratum+tls://POOL_HOST:PORT` |
 | Pass | `x` |
 | Extra config arguments | Optional, such as `--temp-stop 80` (for `neb`, add `--neb-dataset /path/to/neb-datasets.bin`) |
 
-For Tenrai (`tenq`), the HiveOS scripts add `--pool` for you. `h-run.sh` passes `--exit-on-gpu-error` by default for clean supervisor restarts on sticky CUDA errors after `>= 10m` clean mining (excluding bus/ECC faults). Hashrate, temperatures, fans and shares are reported to the HiveOS dashboard.
+For Tenrai (`tenq`), the HiveOS scripts add `--pool` for you. `h-run.sh` passes `--exit-on-gpu-error` by default for clean supervisor restarts on sticky CUDA errors after `>= 10m` clean mining (excluding bus/ECC faults). To change the stats API port in HiveOS, set `CUSTOM_API_PORT` in `h-manifest.conf` rather than overriding `-b`/`--api-bind` in Extra config arguments (otherwise `h-stats.sh` queries the old port and loses stats).
 
 <details>
 <summary><strong>Manual fallback install from the rig's shell</strong></summary>
 
 ```bash
 cd /tmp
-wget https://github.com/HashSlingingSlasherNW/loominer/releases/download/v1.0.2/loominer-1.0.2_hiveos_sm70.tar.gz
-tar -xzf loominer-1.0.2_hiveos_sm70.tar.gz
+wget https://github.com/HashSlingingSlasherNW/loominer/releases/download/v1.0.3/loominer-1.0.3_hiveos_sm70.tar.gz
+tar -xzf loominer-1.0.3_hiveos_sm70.tar.gz
 mkdir -p /hive/miners/custom
 cp -a loominer /hive/miners/custom/loominer
 ```
@@ -239,7 +246,7 @@ cp -a loominer /hive/miners/custom/loominer
 
 ## Dual Mining
 
-Dual mining runs **8 supported pairs** (`xhash+{quantus,qhash,proxima,csd}` and `mca+{csd,quantus,qhash,proxima}`) on the same Volta GPU with repeatable `-o2` failover pools and `--dual-ratio auto`. Tenrai (`tenq`) and Neural Engine Byte (`neb`) are solo-only in `v1.0.2`.
+Dual mining runs **8 supported pairs** (`xhash+{quantus,qhash,proxima,csd}` and `mca+{csd,quantus,qhash,proxima}`) on the same Volta GPU with repeatable `-o2` failover pools and `--dual-ratio auto`. Tenrai (`tenq`) and Neural Engine Byte (`neb`) are solo-only in `v1.0.3`.
 
 ```bash
 ./loominer -a xhash+quantus \
@@ -255,40 +262,32 @@ When the secondary pool goes down or trips its circuit breaker, **zero-drag Lane
 
 #### Tesla V100-PCIE-12GB (`80` SM) — Locked `1350 / 810 MHz` (`250 W` PL)
 
-Gate 4B `--dual-ratio auto` and `R=256` results use Gate 3 `xhash` (`81.79 MH/s` live steady) and fresh `mca` (`12.64 kH/s`) solo baselines. `mca+proxima` reaches `101.46%` on V100 (vs pre-Gate-3/4 CMP `99.81%`).
-
-| Pair | Mode | Primary (Loss %) | Secondary | Combined Eff | Steady W | Host CPU |
+| Pair | Mode | Primary (Loss %) | Secondary | Combined Eff | Steady W (in-app / ext) | Host CPU |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| `xhash+quantus` | `auto` (`R=256`, Ep85) | `73.53 MH/s` (`-10.10%`) | `208.46 MH/s` | **134.37%** | — | — |
-| `xhash+quantus` | `R=256` (Ep85) | `72.74 MH/s` (`-11.06%`) | `206.92 MH/s` | **133.08%** | — | — |
-| `xhash+qhash` | `auto` (`R=256`, Ep85) | `60.22 MH/s` (`-26.37%`) | `867.11 MH/s` | **123.22%** | — | — |
-| `xhash+qhash` | `R=256` (Ep85) | `59.59 MH/s` (`-27.14%`) | `867.93 MH/s` | **122.49%** | — | — |
-| `xhash+proxima`‡ | `R=256` (Ep85) | `50.49 MH/s` (`-37.69%`) | `2,390.37 MH/s` | **120.61%** | `177.7 W` | `4.21%` |
-| `xhash+csd`‡ | `R=256` (Ep85) | `59.75 MH/s` (`-26.26%`) | `1,191.85 MH/s` | **117.08%** | `169.6 W` | `4.01%` |
-| `mca+csd`‡ | `R=256` | `12.17 kH/s` (`-4.12%`) | `225.15 MH/s` | **104.06%** | `165.0 W` | `3.57%` |
-| `mca+quantus` | `auto` (`R=128`, `qp_scan_dual`) | `12.14 kH/s` (`-3.96%`) | `41.61 MH/s` | **104.90%** | — | — |
-| `mca+quantus` | `R=256` (`qp_scan_dual`) | `12.05 kH/s` (`-4.68%`) | `40.35 MH/s` | **103.91%** | — | — |
-| `mca+qhash` | `auto` (`R=256`) | `12.16 kH/s` (`-3.81%`) | `99.08 MH/s` | **101.86%** | — | — |
-| `mca+qhash` | `R=256` | `12.07 kH/s` (`-4.52%`) | `101.24 MH/s` | **101.30%** | — | — |
-| `mca+proxima` | `auto` (`R=128`) | `12.09 kH/s` (`-4.36%`) | `245.68 MH/s` | **101.46%** | — | — |
-| `mca+proxima` | `R=256` | `12.04 kH/s` (`-4.76%`) | `251.60 MH/s` | **101.27%** | — | — |
+| `xhash+quantus`† | `auto` (`R=256`, cool, Ep85) | `73.48 MH/s` (`-10.36%`) | `208.54 MH/s` | **134.13%** | `207.9 W` | `5.32%` |
+| `xhash+qhash` | `auto` (`R=256`, Ep85) | `59.75 MH/s` (`-26.97%`) | `867.41 MH/s` | **122.79%** | `191.3 W` / `183.5 W` | `5.18%` |
+| `xhash+proxima` | `auto` (`R=256`, Ep85) | `53.57 MH/s` (`-34.93%`) | `2,230.00 MH/s` | **119.05%** | `185.6 W` / `174.2 W` | `4.90%` |
+| `xhash+csd` | `auto` (`R=256`, Ep85) | `63.47 MH/s` (`-22.36%`) | `1,080.00 MH/s` | **117.96%** | `184.0 W` / `172.9 W` | `4.93%` |
+| `mca+csd` | `auto` (`R=128`) | `12.30 kH/s` (`-2.90%`) | `216.52 MH/s` | **104.93%** | `168.6 W` / `165.7 W` | `3.51%` |
+| `mca+quantus` | `auto` (`R=256`, `qp_scan_dual`) | `12.13 kH/s` (`-4.62%`) | `38.36 MH/s` | **103.68%** | `171.5 W` / `167.9 W` | `3.81%` |
+| `mca+qhash` | `auto` (`R=256`) | `12.08 kH/s` (`-3.82%`) | `100.41 MH/s` | **101.91%** | `165.2 W` / `162.9 W` | `4.18%` |
+| `mca+proxima` | `auto` (`R=128`) | `12.09 kH/s` (`-4.66%`) | `243.16 MH/s` | **101.09%** | `164.9 W` / `162.0 W` | `3.65%` |
 
-#### NVIDIA CMP 100-210 (`68` SM)\* *(measured pre-Gate-3/4)* — Locked `1350 / 810 MHz` (`250 W` PL)
+#### NVIDIA CMP 100-210 (`68` SM)\* — Locked `1350 / 810 MHz` (`250 W` PL)
 
-| Pair | Mode | Primary (Loss %) | Secondary | Combined Eff | Steady W (Ext NVML) | Host CPU |
+| Pair | Mode | Primary (Loss %) | Secondary | Combined Eff | Steady W (in-app / ext) | Host CPU |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| `xhash+quantus` | `R=256` (Ep85) | `65.63 MH/s` (`-17.75%`) | `174.94 MH/s` | **126.19%** | `198.8 W` (`200.7 W` in-app) | `5.34%`† |
-| `xhash+qhash` | `R=256` (Ep85) | `51.68 MH/s` (`-35.23%`) | `788.48 MH/s` | **117.51%** | `174.4 W` | `4.13%` |
-| `xhash+csd` | `R=256` (Ep85) | `53.95 MH/s` (`-32.39%`) | `1,078.92 MH/s` | **113.52%** | `167.1 W` | `4.29%` |
-| `xhash+proxima` | `R=256` (Ep85) | `43.28 MH/s` (`-45.76%`) | `2,081.91 MH/s` | **112.82%** | `161.6 W` | `3.91%` |
-| `mca+csd` | `R=256` | `10.42 kH/s` (`-4.36%`) | `185.57 MH/s` | **103.53%** | `143.3 W` (`144.2 W` in-app) | `3.81%` |
-| `mca+quantus` | `R=256` (`qp_scan_dual`) | `10.23 kH/s` (`-6.11%`) | `36.99 MH/s` | **103.18%** | `150.4 W` (`148.7 W` in-app) | `4.29%` |
-| `mca+qhash` | `R=256` (conservative) | `10.29 kH/s` (`-5.55%`) | `82.20 MH/s` | **99.94%** | `143.2 W` (`142.2 W` in-app) | `4.52%` |
-| `mca+proxima` | `R=256` | `10.20 kH/s` (`-6.43%`) | `221.98 MH/s` | **99.81%** | `142.5 W` (`142.8 W` in-app) | `3.79%` |
+| `xhash+quantus` | `auto` (`R=256`, Ep85) | `69.47 MH/s` (`-13.99%`) | `173.13 MH/s` | **129.87%** | `196.8 W` / `182.4 W` | `5.30%` |
+| `xhash+qhash` | `auto` (`R=256`, Ep85) | `54.66 MH/s` (`-32.64%`) | `752.65 MH/s` | **117.97%** | `180.7 W` / `169.5 W` | `5.14%` |
+| `xhash+csd` | `auto` (`R=256`, Ep85) | `57.58 MH/s` (`-28.02%`) | `962.10 MH/s` | **114.48%** | `178.4 W` / `167.5 W` | `5.16%` |
+| `xhash+proxima` | `auto` (`R=256`, Ep85) | `46.38 MH/s` (`-43.09%`) | `1,970.00 MH/s` | **112.05%** | `177.2 W` / `168.4 W` | `4.85%` |
+| `mca+csd` | `auto` (`R=256`) | `10.54 kH/s` (`-2.54%`) | `189.31 MH/s` | **105.92%** | `156.3 W` / `153.8 W` | `3.55%` |
+| `mca+quantus` | `auto` (`R=64`, `qp_scan_dual`) | `10.42 kH/s` (`-4.11%`) | `30.95 MH/s` | **103.97%** | `159.0 W` / `156.4 W` | `3.88%` |
+| `mca+qhash` | `auto` (`R=256`) | `10.38 kH/s` (`-4.19%`) | `82.23 MH/s` | **101.32%** | `153.5 W` / `152.5 W` | `3.96%` |
+| `mca+proxima` | `auto` (`R=256`) | `10.26 kH/s` (`-5.89%`) | `216.96 MH/s` | **100.67%** | `141.8 W` / `141.8 W` | `3.46%` |
 
 \* **CMP 100-210 (`10de:1d84`) NVML power:** Sensor readings may vary or under-report across board revisions; use a wall meter for rig efficiency.
-† Captured before the 68-SM `qp_scan_dual` batch floor fix (`0317699`).
-‡ Measured pre-Gate-3/4 (live-trace `xhash+quantus` `R=256` also measured `72.68 MH/s` (`-11.14%`) + `208.83 MH/s` = `133.41%`). Active production CMP 100-210 cards were not paused for post-Gate-3/4 re-measurement.
+† **V100 `xhash+quantus` thermal cutoff note:** Cool `auto` run (`52°C` core / `72°C` HBM2) locks `R=256` at **`134.13%`** (cool fixed `R=256`: `72.55 MH/s` + `206.38 MH/s` = `133.66%`, `222.8 W`). Under warm back-to-back sweeps hitting `DualAutoTuner`'s `76°C` HBM2 soft-throttle cutoff, the tuner steps back to `R=64` (`118.26%`, `75.34 MH/s` `-4.92%` + `118.00 MH/s`). Dual-lane host CPU on a dual-core Celeron 877 @ `1.40 GHz` measures `~3.5–5.3%` of one core (`< 2.7%` of total host CPU).
 
 ## Command-line options
 
@@ -320,6 +319,7 @@ Algorithm names also accept these aliases: `mca` (`mercahash`, `mercatura`, `mer
 | `--neb-dataset` | `PATH` | Read-only path to NEB mainnet `neb-datasets.bin` |
 | `--neb-bench-profile` | `P` | NEB bench profile: `dense` \| `mainnet` \| `mature` (default: `mainnet`) |
 | `--neb-no-skip` | — | NEB force Evaluate-All mode (disable selective screening) |
+| `--neb-table-gb` | `GB` | NEB sync `k=3` digest-table VRAM cap in GiB (`0` disables, default: `auto`) |
 | `--xhash-epoch` | `E` | Override epoch for `--algo xhash --bench` (default: `85`) |
 | `--tls-no-verify` | — | Disable TLS certificate & hostname verification (for self-signed pools) |
 | `--tls-ca-file` | `PATH` | Custom PEM CA certificate bundle for TLS verification |
@@ -395,11 +395,11 @@ It reports per-GPU hashrate, shares, temperatures, power, clocks, NVML throttle 
 
 | Problem | What to check |
 | :--- | :--- |
-| No GPU is used | Run `./loominer --list-devices`. Only Volta (`sm_70`) cards are supported in `v1.0.2`; others are skipped with a warning. |
+| No GPU is used | Run `./loominer --list-devices`. Only Volta (`sm_70`) cards are supported in `v1.0.3`; others are skipped with a warning. |
 | It won't start on an older Linux | Run `ldd --version`. LooMiner needs GLIBC 2.34 or newer. |
 | CUDA or driver errors | Run `nvidia-smi` and update the driver if it is older than 550.54.14. |
 | Tenrai won't mine on a pool | Use a `stratum+tls://` address and add `--pool`. The GPU needs about 4.6 GiB of free memory (`2 GiB+` dataset). |
-| NEB won't start / dataset error | Pass `--neb-dataset /path/to/neb-datasets.bin` (read-only mainnet dataset, `16.1 MiB`: [`neb-datasets.bin`](https://github.com/SilasEigen/neb/releases/download/v1.2.0/neb-datasets.bin), SHA-256 `57e22a4b8aacecb2ebae62f76307ddccb04198ed5c4ba15c1dee90ca7a7c2174`) and verify file permissions and BLAKE3 integrity. |
+| NEB won't start / VRAM limit | Pass `--neb-dataset /path/to/neb-datasets.bin` (read-only mainnet dataset, `16.1 MiB`: [`neb-datasets.bin`](https://github.com/SilasEigen/neb/releases/download/v1.2.0/neb-datasets.bin), SHA-256 `57e22a4b8aacecb2ebae62f76307ddccb04198ed5c4ba15c1dee90ca7a7c2174`). Default sync `k=3` uses `~3.4 GiB` VRAM; cap it with `--neb-table-gb GB` (`0` disables `k=3`). |
 | Startup wallet validation error | Verify the address format matches the selected coin. `--no-wallet-check` bypasses format checks only — it never bypasses the `tenq --pool` 41-byte Bech32m payout guard. |
 | Dual-mining Lane-1 auto-park | If the secondary pool disconnects or trips `--max-consecutive-rejects` / `--job-timeout`, Lane-1 dev-fee accrual pauses and `xhash` pairs switch back to solo until recovery. Check backup `-o2` URLs. |
 | Certificate error | Check that the host name matches the pool's certificate. For a private certificate, use `--tls-ca-file`. |
@@ -453,8 +453,8 @@ Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 Run this in the folder that holds `SHA256SUMS`:
 
 ```bash
-wget https://github.com/HashSlingingSlasherNW/loominer/releases/download/v1.0.2/SHA256SUMS.sig
-wget https://github.com/HashSlingingSlasherNW/loominer/releases/download/v1.0.2/allowed_signers
+wget https://github.com/HashSlingingSlasherNW/loominer/releases/download/v1.0.3/SHA256SUMS.sig
+wget https://github.com/HashSlingingSlasherNW/loominer/releases/download/v1.0.3/allowed_signers
 
 cut -d' ' -f3- allowed_signers | ssh-keygen -lf -
 ssh-keygen -Y verify -f allowed_signers -I release@loominer -n loominer-release -s SHA256SUMS.sig < SHA256SUMS
@@ -503,7 +503,7 @@ cuobjdump --list-ptx ./loominer   # expected: empty (0 PTX)
   └─────────────────────────────┘         └───────────────────────────────────────┘
 ```
 
-Kernels are precompiled for Volta, so there is no compile step at startup. GPU waits use blocking sync, which keeps host CPU use under 5% on a dual-core Celeron 877.
+Kernels are precompiled for Volta, so there is no compile step at startup. GPU waits use blocking sync, which keeps host CPU use under 5% on solo workloads on a dual-core Celeron 877.
 
 </details>
 

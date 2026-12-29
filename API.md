@@ -1,4 +1,4 @@
-# LooMiner HTTP JSON API (`v1.0.2` schema; verified against `src/core/http_api.cpp`)
+# LooMiner HTTP JSON API (`v1.0.3` schema; verified against `src/core/http_api.cpp`)
 
 LooMiner exposes a lightweight, read-only HTTP/1.1 JSON telemetry endpoint bound to loopback by default (`127.0.0.1:4068`).
 
@@ -43,7 +43,7 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
 | `total_khs` | `number` | Aggregate rig hashrate in **kH/s** (`sum(hs) / 1000.0`). |
 | `ar` | `[uint, uint, uint]` | User share counters `[accepted, rejected, stale]`. Strictly tracks **user shares only** (dev-fee shares never modify `ar`). |
 | `algo` | `string` | Active algorithm identifier (`"mca"`, `"sha256d_csd"`, `"quantus"`, `"cryptix_ox8"`, `"tenq"`, `"proxima"`, `"qhash"`, `"xhash"`, `"neb"`). |
-| `ver` | `string` | Miner version string (`"loominer-1.0.2"`). |
+| `ver` | `string` | Miner version string (`"loominer-1.0.3"`). |
 | `uptime` | `uint` | Miner uptime in seconds. |
 | `active` | `boolean` | `true` if at least one GPU worker is actively hashing. |
 | `pool` | `string` | Active user Stratum pool URL. |
@@ -68,7 +68,7 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
 | `windows_completed` | `uint` | Number of completed dev-fee windows. |
 | `grace_period_active` | `boolean` | `true` during the initial `300s` startup grace period. |
 
-> **Backwards Compatibility:** All `v1.0.2` telemetry fields (`pool_rtt_ms`, `pool_rtt_ewma_ms`, `dev_fee`, `devices[].throttle_mask`, `devices[].throttle_reasons`, `dual.pool_rtt_ms`, `dual.pool_rtt_ewma_ms`, `dual.dev_fee`) are strictly additive. Existing HiveOS `h-stats.sh` and `rigd` consumers continue working unchanged.
+> **Backwards Compatibility:** All `v1.0.2` / `v1.0.3` telemetry fields (`pool_rtt_ms`, `pool_rtt_ewma_ms`, `dev_fee`, `devices[].throttle_mask`, `devices[].throttle_reasons`, `dual.pool_rtt_ms`, `dual.pool_rtt_ewma_ms`, `dual.dev_fee`) are strictly additive. Existing HiveOS `h-stats.sh` and `rigd` consumers continue working unchanged.
 
 ### `devices[]` Element Fields
 
@@ -109,7 +109,7 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
   "total_khs": 12.65090,
   "ar": [142, 0, 0],
   "algo": "mca",
-  "ver": "loominer-1.0.2",
+  "ver": "loominer-1.0.3",
   "uptime": 3604,
   "active": true,
   "pool": "stratum+ssl://pool.example.com:8495",
@@ -160,7 +160,7 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
   "total_khs": 46.80230,
   "ar": [618, 0, 1],
   "algo": "mca",
-  "ver": "loominer-1.0.2",
+  "ver": "loominer-1.0.3",
   "uptime": 7210,
   "active": true,
   "pool": "stratum+ssl://pool.example.com:8495",
@@ -265,12 +265,12 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
 
 ```json
 {
-  "hs": [242150000.00],
+  "hs": [258384114.00],
   "hs_units": "hs",
-  "total_khs": 242150.00000,
+  "total_khs": 258384.11400,
   "ar": [24, 0, 0],
   "algo": "cryptix_ox8",
-  "ver": "loominer-1.0.2",
+  "ver": "loominer-1.0.3",
   "uptime": 900,
   "active": true,
   "pool": "stratum+tcp://pool.example.com:3333",
@@ -293,11 +293,11 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
       "index": 0,
       "name": "Tesla V100-PCIE-12GB",
       "pci_bus_id": "0000:04:00.0",
-      "hs": 242150000.00,
+      "hs": 258384114.00,
       "temp_core": 58,
       "temp_mem": 60,
-      "power_w": 128.1,
-      "efficiency": 1890320.06,
+      "power_w": 148.4,
+      "efficiency": 1741132.84,
       "fan_pct": -1,
       "sm_clock_mhz": 1350,
       "throttle_mask": "0x0",
@@ -321,7 +321,7 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
   "total_khs": 12.43820,
   "ar": [30, 0, 0],
   "algo": "mca",
-  "ver": "loominer-1.0.2",
+  "ver": "loominer-1.0.3",
   "uptime": 180,
   "active": true,
   "pool": "stratum+ssl://mca-pool.example.com:8495",
