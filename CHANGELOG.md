@@ -5,12 +5,15 @@ Downloads, checksums and full benchmark tables are on the [Releases page](https:
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
+| [1.0.4](#104---2026-12-31) | 2026-12-31 | Adds z0 Network solo and dual mining (10 algorithms, 10 dual pairs). Proxima 369B +34.8%, Qubitcoin +15.9%, Compute Substrate +15.1%. Config file, opt-in overclocking and Prometheus metrics. |
 | [1.0.3](#103---2026-12-28) | 2026-12-28 | Neural Engine Byte +65.3%, Cryptix +6.7% on Tesla V100. Stale-share and stability fixes. |
 | [1.0.2](#102---2026-12-26) | 2026-12-26 | Adds Parallax and Neural Engine Byte. Dual mining grows to 8 pairs. |
 | [1.0.1](#101---2026-12-22) | 2026-12-22 | Adds Proxima and Qubitcoin. |
 | [1.0.0](#100---2026-12-17) | 2026-12-17 | First release: Tenrai, Cryptix, Quantus, MercaHash V2 and Compute Substrate. |
 
 ## [Unreleased]
+
+## [1.0.4] - 2026-12-31
 
 Adds **z0 Network (`z0`)** solo and dual mining, faster Volta kernels for Proxima, Qubitcoin and Compute Substrate, plus a config file, opt-in overclocking and Prometheus metrics.
 
@@ -23,7 +26,7 @@ Adds **z0 Network (`z0`)** solo and dual mining, faster Volta kernels for Proxim
 
 ### Performance
 
-Locked `1350 / 810 MHz` (`250 W` PL, `SwPowerCap = 0`) sweep on the final `v1.0.4` binary (`b990cc6441d689ab29bc33efd667a9ca4934c5d05fef86c2cc89b1c9935c7cc9`, V100 `GpcClkVfOffset=+250`, CMP `+300`).
+Locked `1350 / 810 MHz` (`250 W` PL, `SwPowerCap = 0`) sweep on the final `v1.0.4` binary (V100 `GpcClkVfOffset=+250`, CMP `+300`).
 
 Tesla V100-PCIE-12GB (`80` SM), solo, `--bench`:
 
@@ -219,6 +222,7 @@ Initial `v1.0.0` release of **LooMiner** for **NVIDIA Volta (`sm_70`)** GPUs on 
 ### Planned (`v1.1+`)
 - Multi-architecture CUDA `12.8+` build (`sm_75`, `sm_80`, `sm_86`, `sm_89`, `sm_120`) alongside `proxima` (`PROX`) and `qhash` (`QTC`).
 
+[1.0.4]: https://github.com/HashSlingingSlasherNW/loominer/releases/tag/v1.0.4
 [1.0.3]: https://github.com/HashSlingingSlasherNW/loominer/releases/tag/v1.0.3
 [1.0.2]: https://github.com/HashSlingingSlasherNW/loominer/releases/tag/v1.0.2
 [1.0.1]: https://github.com/HashSlingingSlasherNW/loominer/releases/tag/v1.0.1
