@@ -137,11 +137,11 @@ Give LooMiner the pool's CA certificate:
 | **NVIDIA driver** | 550.54.14 or newer recommended, 525.60.13 minimum |
 | **GPU memory** | Tenrai uses about `4.6 GiB` per GPU (`2 GiB+` epoch dataset + pre-build buffers); NEB uses `~3.92 GiB` (`4,012.49 MiB`, reserving up to 15% headroom on default sync `k=3` digest tables; `184.78 MiB` Kepler Slot 0, `3,842.91 MiB` TESS Slot 1; cap with `--neb-table-gb GB`, `0` disables `k=3`) and needs the mainnet [`neb-datasets.bin`](https://github.com/SilasEigen/neb/releases/download/v1.2.0/neb-datasets.bin) file (`16.1 MiB`, read-only, SHA-256 `57e22a4b8aacecb2ebae62f76307ddccb04198ed5c4ba15c1dee90ca7a7c2174`); Parallax uses `~1.7 GiB` DAG + `8 MiB`/epoch |
 
-You don't need the CUDA toolkit or a separate OpenSSL. LooMiner targets NVIDIA `sm_70`–`sm_120` with Volta (`sm_70`) as the primary optimization focus (`v1.0.4` ships `11` pure `sm_70` cubins with `0` PTX and `0` register spills). Other GPU generations are skipped with a warning; Turing through Blackwell (`sm_75`–`sm_120`) support is planned for `v1.1.0+`.
+You don't need the CUDA toolkit or a separate OpenSSL. LooMiner targets NVIDIA `sm_70`–`sm_120` with Volta (`sm_70`) as the primary optimization focus.
 
 ## Benchmarks
 
-One GPU, locked at `1350 MHz` core and `810 MHz` HBM2 memory (`250 W` power limit, `SwPowerCap = 0`; Tesla V100 `80` SM `+250/+0`, CMP 100-210 `68` SM `+300/+0`). Canonical power is in-app energy-counter/NVML sensor telemetry (`IN_W`; see expanded table for external NVML readings).
+One GPU, locked at `1350 MHz` core and `810 MHz` HBM2 memory (`250 W` power limit, `SwPowerCap = 0`; Tesla V100 `80` SM `+250/+0`, CMP 100-210 `68` SM `+300/+0`). Power is in-app energy-counter/NVML sensor telemetry (see expanded table for external NVML readings).
 
 | Algorithm | Tesla V100-PCIE-12GB (80 SM) | Power | CMP 100-210 (68 SM) | Power\* |
 | :--- | ---: | ---: | ---: | ---: |
@@ -159,7 +159,7 @@ One GPU, locked at `1350 MHz` core and `810 MHz` HBM2 memory (`250 W` power limi
 | `mca` | **12.70 kH/s** | 162.0 W | **10.90 kH/s** | 142.1 W |
 | `sha256d_csd` | **3.19 GH/s** | 164.4 W | **2.76 GH/s** | 144.3 W |
 
-\* **CMP 100-210 (`10de:1d84`) NVML power:** Power sensors on some CMP 100-210 cards and board revisions vary or read low. Use a wall meter for true rig-level efficiency.
+\* **CMP 100-210 (`10de:1d84`) NVML power:** Power sensors on some CMP 100-210 cards and board revisions vary or read low. Use a wall meter for true rig-level efficiency.<br />
 † **NEB (`neb`):** Per-model rates measured via `--neb-bench-slot split|combined` under frozen model/sparsity tag `M0=3050/13404 (22.75% L=2 1793B fmt=0/0/0/0) M1=866/7089 (12.22% L=3 2465B fmt=1/1/1/1) P_joint=0.2275` (`4,012.49 MiB` / `~3.92 GiB` combined VRAM; `184.78 MiB` Kepler Slot 0, `3,842.91 MiB` TESS Slot 1).
 
 Proxima runs at the faster aligned rate when the pool supports `proxima.aligned-tail.v1`. LooMiner negotiates this automatically.
@@ -252,8 +252,10 @@ For Tenrai (`tenq`), the HiveOS scripts add `--pool` for you. `h-run.sh` passes 
 cd /tmp
 wget https://github.com/HashSlingingSlasherNW/loominer/releases/download/v1.0.4/loominer-1.0.4_hiveos_sm70.tar.gz
 tar -xzf loominer-1.0.4_hiveos_sm70.tar.gz
-mkdir -p /hive/miners/custom
-cp -a loominer /hive/miners/custom/loominer
+miner stop
+mkdir -p /hive/miners/custom/loominer
+cp -a loominer/. /hive/miners/custom/loominer/
+miner start
 ```
 
 </details>
@@ -304,8 +306,8 @@ When the secondary pool goes down or trips its circuit breaker, **zero-drag Lane
 | `mca+qhash` | `auto` (`R=256`) | `10.45 kH/s` (`-3.43%`) | `90.82 MH/s` | **101.13%** | `141.8 W` / `140.6 W` | `4.21%` |
 | `mca+proxima` | `auto` (`R=256`) | `10.27 kH/s` (`-4.99%`) | `215.75 MH/s` | **101.06%** | `142.1 W` / `141.6 W` | `4.13%` |
 
-\* **CMP 100-210 (`10de:1d84`) NVML power:** Sensor readings may vary or under-report across board revisions; use a wall meter for rig efficiency.
-† **V100 cool re-check medians:** `3×55s`, `SwPowerCap = 0`, `XID = 0`; initial warm sweep recorded transient `SwPowerCap = 1` on `xhash+qhash` (`123.79%`, `211.8 W`) and `3` on `xhash+z0` (`136.11%`, `218.3 W`).
+\* **CMP 100-210 (`10de:1d84`) NVML power:** Sensor readings may vary or under-report across board revisions; use a wall meter for rig efficiency.<br />
+† **V100 cool re-check medians:** `3×55s`, `SwPowerCap = 0`, `XID = 0`; initial warm sweep recorded transient `SwPowerCap = 1` on `xhash+qhash` (`123.79%`, `211.8 W`) and `3` on `xhash+z0` (`136.11%`, `218.3 W`).<br />
 ‡ **Faster `v1.0.4` solo denominators:** Combined % uses the faster `v1.0.4` `qhash` (`+16.59%` CMP) and `sha256d_csd` (`+15.60%` CMP) solo baselines, so don't compare combined % directly against prior releases.
 
 ## Command-line options

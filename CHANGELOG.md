@@ -72,7 +72,7 @@ NVIDIA CMP 100-210 (`68` SM), solo, `--bench`:
 - **Proxima, Qubitcoin and Compute Substrate:** reworked Volta kernels.
 - **Tenrai (`tenq`):** less waiting between batches.
 - **MercaHash V2 (`mca`):** less idle time between batches (`12.70 kH/s` V100 `+0.24%`, `10.90 kH/s` CMP `+0.43%` locked `--bench`).
-- **Lower host CPU use:** measured on a dual-core 1.4 GHz Celeron with a Tesla V100, `qhash` drops from 9.73% to 2.74%, `neb` (dense model) from 10.77% to 3.31%, `xhash+quantus` from 5.47% to 5.29%, `xhash+csd` from 6.30% to 4.42% (with faster secondary throughput), and `xhash+proxima` from 6.10% to 5.44% (`32 Mi` spatial cap preserved to retain `R=256` / `118.89%` combined efficiency, with 6 ms `AbortWatcher` poll).
+- **Lower host CPU use in live mining:** on a dual-core 1.4 GHz Celeron with a Tesla V100, qhash drops from 9.73% to 3.06% and neb (dense model) from 10.77% to 4.02%.
 
 ### Fixed
 

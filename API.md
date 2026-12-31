@@ -1,4 +1,4 @@
-# LooMiner HTTP JSON API (`v1.0.3` schema; verified against `src/core/http_api.cpp`)
+# LooMiner HTTP JSON API (`v1.0.4` schema; verified against `src/core/http_api.cpp`)
 
 LooMiner exposes a lightweight, read-only HTTP/1.1 JSON telemetry endpoint bound to loopback by default (`127.0.0.1:4068`).
 
@@ -44,7 +44,7 @@ JSON endpoints include `Content-Type: application/json`, and `/metrics` includes
 | `total_khs` | `number` | Aggregate rig hashrate in **kH/s** (`sum(hs) / 1000.0`). |
 | `ar` | `[uint, uint, uint]` | User share counters `[accepted, rejected, stale]`. Strictly tracks **user shares only** (dev-fee shares never modify `ar`). |
 | `algo` | `string` | Active algorithm identifier (`"mca"`, `"sha256d_csd"`, `"quantus"`, `"z0"`, `"cryptix_ox8"`, `"tenq"`, `"proxima"`, `"qhash"`, `"xhash"`, `"neb"`). |
-| `ver` | `string` | Miner version string (`"loominer-1.0.3"`). |
+| `ver` | `string` | Miner version string (`"loominer-1.0.4"`). |
 | `uptime` | `uint` | Miner uptime in seconds. |
 | `active` | `boolean` | `true` if at least one GPU worker is actively hashing. |
 | `pool` | `string` | Active user Stratum pool URL. |
@@ -116,7 +116,7 @@ JSON endpoints include `Content-Type: application/json`, and `/metrics` includes
   "total_khs": 12.65090,
   "ar": [142, 0, 0],
   "algo": "mca",
-  "ver": "loominer-1.0.3",
+  "ver": "loominer-1.0.4",
   "uptime": 3604,
   "active": true,
   "pool": "stratum+ssl://pool.example.com:8495",
@@ -152,7 +152,13 @@ JSON endpoints include `Content-Type: application/json`, and `/metrics` includes
       "active": true,
       "kernel": "sm70-fused-k8",
       "errored": false,
-      "last_error": ""
+      "last_error": "",
+      "oc_managed": false,
+      "oc_status": "unmanaged",
+      "core_offset_mhz": 0,
+      "mem_offset_mhz": 0,
+      "power_limit_w": 0,
+      "uv_margin_mhz": null
     }
   ]
 }
@@ -167,7 +173,7 @@ JSON endpoints include `Content-Type: application/json`, and `/metrics` includes
   "total_khs": 46.80230,
   "ar": [618, 0, 1],
   "algo": "mca",
-  "ver": "loominer-1.0.3",
+  "ver": "loominer-1.0.4",
   "uptime": 7210,
   "active": true,
   "pool": "stratum+ssl://pool.example.com:8495",
@@ -203,7 +209,13 @@ JSON endpoints include `Content-Type: application/json`, and `/metrics` includes
       "active": true,
       "kernel": "sm70-fused-k8",
       "errored": false,
-      "last_error": ""
+      "last_error": "",
+      "oc_managed": false,
+      "oc_status": "unmanaged",
+      "core_offset_mhz": 0,
+      "mem_offset_mhz": 0,
+      "power_limit_w": 0,
+      "uv_margin_mhz": null
     },
     {
       "index": 1,
@@ -222,7 +234,13 @@ JSON endpoints include `Content-Type: application/json`, and `/metrics` includes
       "active": true,
       "kernel": "sm70-fused-k8",
       "errored": false,
-      "last_error": ""
+      "last_error": "",
+      "oc_managed": false,
+      "oc_status": "unmanaged",
+      "core_offset_mhz": 0,
+      "mem_offset_mhz": 0,
+      "power_limit_w": 0,
+      "uv_margin_mhz": null
     },
     {
       "index": 2,
@@ -241,7 +259,13 @@ JSON endpoints include `Content-Type: application/json`, and `/metrics` includes
       "active": true,
       "kernel": "sm70-fused-k8",
       "errored": false,
-      "last_error": ""
+      "last_error": "",
+      "oc_managed": false,
+      "oc_status": "unmanaged",
+      "core_offset_mhz": 0,
+      "mem_offset_mhz": 0,
+      "power_limit_w": 0,
+      "uv_margin_mhz": null
     },
     {
       "index": 3,
@@ -260,7 +284,13 @@ JSON endpoints include `Content-Type: application/json`, and `/metrics` includes
       "active": true,
       "kernel": "sm70-fused-k8",
       "errored": false,
-      "last_error": ""
+      "last_error": "",
+      "oc_managed": false,
+      "oc_status": "unmanaged",
+      "core_offset_mhz": 0,
+      "mem_offset_mhz": 0,
+      "power_limit_w": 0,
+      "uv_margin_mhz": null
     }
   ]
 }
@@ -277,7 +307,7 @@ JSON endpoints include `Content-Type: application/json`, and `/metrics` includes
   "total_khs": 258384.11400,
   "ar": [24, 0, 0],
   "algo": "cryptix_ox8",
-  "ver": "loominer-1.0.3",
+  "ver": "loominer-1.0.4",
   "uptime": 900,
   "active": true,
   "pool": "stratum+tcp://pool.example.com:3333",
@@ -313,7 +343,13 @@ JSON endpoints include `Content-Type: application/json`, and `/metrics` includes
       "active": true,
       "kernel": "cryptix-ox8-volta",
       "errored": false,
-      "last_error": ""
+      "last_error": "",
+      "oc_managed": false,
+      "oc_status": "unmanaged",
+      "core_offset_mhz": 0,
+      "mem_offset_mhz": 0,
+      "power_limit_w": 0,
+      "uv_margin_mhz": null
     }
   ]
 }
@@ -328,7 +364,7 @@ JSON endpoints include `Content-Type: application/json`, and `/metrics` includes
   "total_khs": 12.43820,
   "ar": [30, 0, 0],
   "algo": "mca",
-  "ver": "loominer-1.0.3",
+  "ver": "loominer-1.0.4",
   "uptime": 180,
   "active": true,
   "pool": "stratum+ssl://mca-pool.example.com:8495",
@@ -368,7 +404,13 @@ JSON endpoints include `Content-Type: application/json`, and `/metrics` includes
       "dual_hs": 147240000.00,
       "dual_ratio": 120,
       "dual_thermal_throttled": false,
-      "dual_auto_tuning": false
+      "dual_auto_tuning": false,
+      "oc_managed": false,
+      "oc_status": "unmanaged",
+      "core_offset_mhz": 0,
+      "mem_offset_mhz": 0,
+      "power_limit_w": 0,
+      "uv_margin_mhz": null
     }
   ],
   "dual": {
