@@ -115,7 +115,7 @@ The following host OS shared libraries are dynamically linked and NOT bundled:
 ================================================================================
 
 The proof-of-work verifiers, GPU kernels, wire protocol clients, and address
-validators for all 9 supported algorithms are clean-room implementations derived
+validators for all 10 supported algorithms are clean-room implementations derived
 from the public upstream specifications, reference implementations, and test
 vectors listed below (not bundled as third-party libraries).
 
@@ -271,7 +271,25 @@ under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
 CONDITIONS OF ANY KIND, either express or implied. See the License for the
 specific language governing permissions and limitations under the License.
 
-3.10 Standard Cryptographic & Encoding Specifications
+3.10 z0 Network (`z0` — QPoW, merge-mined with Quantus)
+--------------------------------------------------------------------------------
+- https://github.com/z0-Network/z0
+  (`db20455d3322b3f36a1eb6140b8a008297058d2a`, `v3.0.1`, `crates/z0-qpow`,
+  `crates/z0-address` and their test vectors, MIT License)
+  Copyright (c) 2026 th0rigin
+- https://github.com/z0-Network/z0-Miner
+  (`9b31e7a4548040d59c7408595523191dd05ef547`, nonce-prefix rule, share target
+  rule and prefix test vector, Apache-2.0)
+  z0 parts Copyright z0 Network. Contains code from quantus-miner,
+  Copyright Quantus Network, Apache-2.0.
+- Proof-of-work hash, Poseidon2 parameters and Stratum base format: see 3.3
+  Quantus.
+
+LooMiner's z0 support is an independent implementation. No source file from the
+repositories above is included. MIT and Apache-2.0 terms apply to the respective
+upstream components (https://www.apache.org/licenses/LICENSE-2.0).
+
+3.11 Standard Cryptographic & Encoding Specifications
 --------------------------------------------------------------------------------
 Clean-room implementations reference the following public standards:
 - FIPS 180-4 — Secure Hash Standard (SHA-256)

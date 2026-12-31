@@ -1,47 +1,127 @@
 # Changelog
 
-All notable changes to LooMiner are documented in this file.
+Every LooMiner release, newest first.
+Downloads, checksums and full benchmark tables are on the [Releases page](https://github.com/HashSlingingSlasherNW/loominer/releases).
+
+| Version | Date | Highlights |
+| :--- | :--- | :--- |
+| [1.0.3](#103---2026-12-28) | 2026-12-28 | Neural Engine Byte +65.3%, Cryptix +6.7% on Tesla V100. Stale-share and stability fixes. |
+| [1.0.2](#102---2026-12-26) | 2026-12-26 | Adds Parallax and Neural Engine Byte. Dual mining grows to 8 pairs. |
+| [1.0.1](#101---2026-12-22) | 2026-12-22 | Adds Proxima and Qubitcoin. |
+| [1.0.0](#100---2026-12-17) | 2026-12-17 | First release: Tenrai, Cryptix, Quantus, MercaHash V2 and Compute Substrate. |
+
+## [Unreleased]
+
+Adds **z0 Network (`z0`)** solo and dual mining, faster Volta kernels for Proxima, Qubitcoin and Compute Substrate, plus a config file, opt-in overclocking and Prometheus metrics.
+
+### Upgrade notes
+
+- **Your command line still works.** Every v1.0.3 flag and its default are unchanged. Overclocking stays off unless you pass one of the new flags.
+- **Dual mining:** the first `--dual-ratio auto` run tunes once and saves the result. Later starts reuse it. Add `--re-tune` to tune again.
+- **Neural Engine Byte (NEB):** digest tables now reserve up to 15% spare GPU memory, so a model update rarely needs a new allocation. `--neb-table-gb` still sets the cap for the largest table.
+- **Benchmark power:** `--bench` now averages the card's energy counter where the driver has one. Compare watts with v1.0.3 with care.
+
+### Performance
+
+Locked `1350 / 810 MHz` (`250 W` PL, `SwPowerCap = 0`) sweep on the final `v1.0.4` binary (`b990cc6441d689ab29bc33efd667a9ca4934c5d05fef86c2cc89b1c9935c7cc9`, V100 `GpcClkVfOffset=+250`, CMP `+300`).
+
+Tesla V100-PCIE-12GB (`80` SM), solo, `--bench`:
+
+| Coin | Algorithm | v1.0.3 | v1.0.4 | Change |
+| :--- | :--- | ---: | ---: | ---: |
+| Proxima (PROX), 369-byte jobs | `proxima` | `3.01 GH/s` | **`4.05 GH/s`** | **`+34.79%`** |
+| Qubitcoin (QTC) | `qhash` | `1.76 GH/s` | **`2.04 GH/s`** | **`+15.85%`** |
+| Compute Substrate (CSD) | `sha256d_csd` | `2.77 GH/s` | **`3.19 GH/s`** | **`+15.12%`** |
+| Tenrai (TRAI) | `tenq` | `5.03 MH/s` | **`5.09 MH/s`** | **`+1.19%`** |
+| z0 Network (Z0) | `z0` | — | **`468.20 MH/s`** | New |
+
+NVIDIA CMP 100-210 (`68` SM), solo, `--bench`:
+
+| Coin | Algorithm | v1.0.3 | v1.0.4 | Change |
+| :--- | :--- | ---: | ---: | ---: |
+| Proxima (PROX), 369-byte jobs | `proxima` | `2.55 GH/s` | **`3.46 GH/s`** | **`+35.65%`** |
+| Qubitcoin (QTC) | `qhash` | `1.50 GH/s` | **`1.74 GH/s`** | **`+16.59%`** |
+| Compute Substrate (CSD) | `sha256d_csd` | `2.39 GH/s` | **`2.76 GH/s`** | **`+15.60%`** |
+| Tenrai (TRAI) | `tenq` | `4.82 MH/s` | **`4.89 MH/s`** | **`+1.41%`** |
+| z0 Network (Z0) | `z0` | — | **`399.67 MH/s`** | New |
+
+- **Conditions:** one GPU at 1350 MHz core and 810 MHz memory, 250 W limit. Onboard NVML wattage on CMP 100-210 (`10de:1d84`) can read below wall power.
+- **Proxima:** pools that offer the aligned 504-byte job stay at about `4.20 GH/s` on V100 (`3.59 GH/s` on CMP 100-210). The speedup is for pools sending ordinary 369-byte jobs.
+- **NEB:** standalone Kepler (Slot 0: `1.33 GH/s` V100 / `1.16 GH/s` CMP), TESS (Slot 1: `3.27 GH/s` / `2.88 GH/s`), combined-ticket mainnet effective rates (`969.78 MH/s` / `868.11 MH/s`, `+0.71%` / `+0.48%`) and the frozen model/sparsity tag are listed in the [release notes](https://github.com/HashSlingingSlasherNW/loominer/releases/tag/v1.0.4).
+- **All algorithms and 10 dual pairs (including `xhash+z0` and `mca+z0`):** see the [release notes](https://github.com/HashSlingingSlasherNW/loominer/releases/tag/v1.0.4). Combined dual-mining percentages use the new faster `qhash` and `sha256d_csd` solo baselines, so don't compare them directly against v1.0.3.
+
+### Added
+
+- **z0 Network (`z0`):** solo mining over TCP/TLS Stratum (verified on InnovLab and miners.science) plus dual mining with Parallax (`xhash+z0`) and MercaHash V2 (`mca+z0`), growing dual mining to 10 pairs. Validates 62-, 69- and 2,873-character Bech32m addresses alongside pool `z0w...` worker IDs, and randomizes starting nonces so multi-rig setups don't repeat work.
+- **Config file:** `--config miner.json` loads pools, devices, temperature limits and most other options. Command-line flags override the file. Send `SIGHUP` to reload temperature limits, log level, status interval and overclock settings LooMiner already controls, without stopping the miner.
+- **Overclocking, opt-in:** `--lock-cclock`, `--cclock`, `--mclock` and `--pl` set core clocks, clock offsets and power limits per GPU (requires root).
+  - Previous settings are restored on exit unless you pass `--oc-no-reset`.
+  - Unsafe Volta core offsets are refused unless you pass `--oc-allow-unsafe`; `--oc-dry-run` checks values without applying them.
+  - Volta does not support locked memory clocks, so `--lock-mclock` is refused; use `--mclock` for an offset.
+- **Prometheus metrics:** `GET /metrics` on the stats API. See [API.md](API.md).
+- **Saved dual-mining tuning:** `--dual-ratio auto` results are cached per GPU, clock, driver and version. New flags: `--re-tune`, `--no-tune-cache` and `--tune-cache-path`.
+- **NEB benchmark per model:** `--neb-bench-slot kepler`, `tess` or `split` measures Kepler (Slot 0) and TESS (Slot 1) independently alongside the combined mainnet rate.
+- **Quieter logs:** `--log-level quiet` hides routine messages while keeping warnings and errors.
+- **API fields:** each GPU now reports its overclock state, clock offsets and power limit.
+
+### Changed
+
+- **Proxima, Qubitcoin and Compute Substrate:** reworked Volta kernels.
+- **Tenrai (`tenq`):** less waiting between batches.
+- **MercaHash V2 (`mca`):** less idle time between batches (`12.70 kH/s` V100 `+0.24%`, `10.90 kH/s` CMP `+0.43%` locked `--bench`).
+- **Lower host CPU use:** measured on a dual-core 1.4 GHz Celeron with a Tesla V100, `qhash` drops from 9.73% to 2.74%, `neb` (dense model) from 10.77% to 3.31%, `xhash+quantus` from 5.47% to 5.29%, `xhash+csd` from 6.30% to 4.42% (with faster secondary throughput), and `xhash+proxima` from 6.10% to 5.44% (`32 Mi` spatial cap preserved to retain `R=256` / `118.89%` combined efficiency, with 6 ms `AbortWatcher` poll).
+
+### Fixed
+
+- **Cryptix (`cryptix_ox8`):** keeps the nonce counter running when a pool re-sends the same work at a lower difficulty or under a new job ID. Before, v1.0.3 restarted the counter and could resend duplicate shares.
+- **Dual mining (`mca+*`):** the second coin now keeps submitting shares across clean job rotations and resumes properly after LooMiner recovers from a GPU error. Before, either event could leave the second coin idle until a restart while the API still showed its old hashrate.
+- **HiveOS:** stats follow the port set with `-b` or `--api-bind` in Extra config arguments. Before, HiveOS kept polling the default port and showed no stats.
+- **Stats API:** a slow or stalled client is dropped after 1 second instead of blocking other requests.
+- **Quantus:** pool response time (`pool_rtt_ms`) is now reported.
+- **NEB self-test:** no longer fails when the GPU finishes the test batch before the stop signal arrives.
+
+### Known issues
+
+- **Solo only:** Tenrai (`tenq`) and Neural Engine Byte (`neb`) can't be dual mined.
+- **z0 Network (`z0`) pools:** TCP/TLS Stratum pools (such as InnovLab and miners.science) are supported; QUIC-only pools (`pool.z0.network`, AriaBrain) are planned for a follow-up update.
 
 ## [1.0.3] - 2026-12-28
 
-Delivers major Volta (`sm_70`) speedups on **Neural Engine Byte (`neb`, `NEB`)** (**`+65.3%`** V100 / **`+74.6%`** CMP 100-210 mainnet combined-ticket screening via N1/N2/N3/N6 + sync `k=3` digest tables with `--neb-table-gb`), **Cryptix (`cryptix_ox8`, `CPAY`)** (**`+6.70%`** V100 / **`+6.38%`** CMP 100-210, locked `640t` / `96` regs / `86,512 B` SMEM), and **Quantus (`quantus`, `QUAN`)** (Narrowed Row 13 stall trim + `qsass.py` hard verifier), adds **NVML handle caching + opt-in diagnostic queries**, and fixes **5 shipped bugs** across `cryptix_ox8`, `xhash`, `neb`, `DualStreamGate`, TLS, and shutdown locking. Pure `sm_70` cubins (`CUBINS=11 PTX=0`, `0` register spills `LOCAL:0`; 4 `mca` helpers keep static stack frames), flat `1.00%` dev fee (`9/9 CONFIGURED`), static OpenSSL `3.5.10`, `MAX_GLIBC=GLIBC_2.34`, `DT_NEEDED=Clean`, and `19/19` test suites (`18/18` ASan/UBSan + `18/18` TSan).
+A big speedup for Neural Engine Byte, a faster Cryptix kernel, and fixes for stale shares and dual-mining stability.
+
+### Upgrade notes
+
+- **Neural Engine Byte (NEB):** the default now uses about 3.4 GiB of GPU memory. Cap it with `--neb-table-gb GB`, or pass `0` to turn the largest table off.
+
+### Performance
+
+| Coin | Algorithm | Tesla V100 | vs v1.0.2 | CMP 100-210 | vs v1.0.2 |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| Neural Engine Byte (NEB) | `neb` | **962.95 MH/s** | **+65.3%** | **864.00 MH/s** | **+74.6%** |
+| Cryptix (CPAY) | `cryptix_ox8` | **258.38 MH/s** | **+6.7%** | **220.44 MH/s** | **+6.4%** |
+
+- **Conditions:** one GPU at 1350 MHz core and 810 MHz memory, 250 W limit. NEB is the combined mainnet screening rate.
+- **All other algorithms and dual pairs:** see the [v1.0.3 release notes](https://github.com/HashSlingingSlasherNW/loominer/releases/tag/v1.0.3).
 
 ### Added
-- **NEB Sync `k=3` VRAM Budget Control (`--neb-table-gb`):** Restored synchronous `k=3` digest-table building by default (`3,491.12 MiB` / `~3.4 GiB` VRAM on mainnet profile) with `--neb-table-gb GB` cap (`0` disables `k=3`, default `auto`).
-- **Quantus Opt-In Diagnostics (`LOOMINER_QP_KTIME=1`):** Added per-batch GPU-only `BENCH KTIME` event timing and opt-in `BENCH NVML` diagnostics (`mem_clock`, `pstate`, `throttle OR`, steady power min/max).
-- **Multi-Arch Source Guards (`cryptix_ox8`):** Added compile-time `sm_75..sm_120` guards (`sm_75` `384t` `53,680 B` compact fallback, `OX8_DUAL_PIPE_IMAD` on `sm_70 || sm_80`) with byte-identical `sm_70` SASS invariance.
+
+- **NEB memory cap:** `--neb-table-gb GB` limits the memory used by the largest digest table.
+- **Quantus diagnostics:** set `LOOMINER_QP_KTIME=1` to print GPU-only batch times and extra sensor readings during a benchmark.
 
 ### Changed
-- **Neural Engine Byte (`neb`) Volta `sm_70` Optimization (N1/N2/N3/N6 + sync `k=3`):**
-  - `N1`: BLAKE3 full-round rolled loop with FMA-pipe message rotations (`+24.7%` mainnet vs. prior baseline).
-  - `N2`: Stage-1 BLAKE3 zero-word skip and precomputed Round 0 (`+3.6%` vs. N1).
-  - `N3`: ChaCha8 full double-round rolled loop (`+7.0%` vs. N2, `+38.4%` vs. A0) + screening selector recalibration (`4.49 B/s`).
-  - `N6`: Raised `k=3` active-sample threshold to `960/900` (`+17.95%` net mainnet).
-  - Combined V100 mainnet screen **`582.63 -> 962.95 MH/s` (`+65.3%`)**; CMP 100-210 **`494.97 -> 864.00 MH/s` (`+74.6%`)**.
-- **Cryptix (`cryptix_ox8`) Locked Volta `sm_70` Optimization (`242.15 -> 258.38 MH/s` V100, `207.22 -> 220.44 MH/s` CMP):**
-  - `OX8_SBOX_QTAB=1` now default (`__constant__` 32-entry S-box query offset table + single `IMAD`; `make OX8_SBOX_QTAB=0` still builds the `v1.0.2` S-box path).
-  - Stage 4 `i=11` 2-limb octonion + Stage 5+6 Pass-1 `vrep1` replication; bit-interleaved Keccak with const-odd Stage 0 folding (`ox8_scan_kernel<false>` / fused `<true>` for 3B extranonce).
-  - By-value `PowR0Folded` in `c[0x0]` (`LDG 69 -> 9`), Stage 7 BLAKE3 commuted ahead of Stage 5+6 with rotating-reg FMA `IMAD`, Magic-IMAD PEXT/PDEP (`sm_70`/`sm_80`), and `640` threads/CTA (`5` warps/SMSP) via L2-resident `.cg` `d_q_persist`.
-  - Final footprint: **`96` regs**, **`86,512 B` SMEM** (`4,592 B` static + `81,920 B` `ubuf`), **`0` spills (`LOCAL:0`)**, **`STACK:0`**.
-- **Quantus (`quantus`) Narrowed Row 13 Stall Trim & `qsass.py` Hard Verifier:** Ported narrowed Row 13 stall trim alongside hard structural verification in `qsass.py` (Quantus cubin MD5 `928bc79ca9b1df64769fc1ce50edfce7`).
-- **NVML Monitor Handle Caching & Opt-In Diagnostics:** Added thread-safe per-BDF `nvmlDevice_t` handle caching inside `NvmlMonitor`, and gated `nvmlDeviceGetClockInfo(MEM)` + `nvmlDeviceGetPerformanceState` strictly behind `include_diagnostics` (used only with `LOOMINER_QP_KTIME=1`) to eliminate extra NVML ioctls from default `NvmlBenchPoller` ticks and production polling.
-- **Packaging, Hardening & CI Sync:** Moved `check-devfee-release` and `check-elf-hardening` ahead of `strip` in `scripts/package.sh` with post-strip `.symtab`/`.debug_` check; added `DT_NEEDED` check to `check-elf-hardening`; tightened `scripts/check_public_isolation.sh` (extra workflow/editor dir exclusions, host/build path leak patterns, and shorter secret chunk matching); bumped version, HiveOS kit (`CUSTOM_VERSION=1.0.3`), `API.md`, `SECURITY.md`, and `packaging/manifest.json` to `1.0.3`.
-- **CLI Validation & Help Text (pre-ship catches):** Rejected empty/non-numeric `--neb-table-gb`, hardened `--dual-max-primary-loss`, `--trigger-sub`, and `--bench` finiteness checks, and fixed `--neb-table-gb` help text (`async k=3` → `sync k=3`).
+
+- **NEB and Cryptix:** reworked Volta kernels.
+- **Monitoring:** GPU sensor handles are cached, and extra sensor queries run only when you ask for them.
+- **Input checks:** `--dual-max-primary-loss`, `--trigger-sub` and `--bench` now reject invalid numbers.
 
 ### Fixed
-- **Cryptix (`cryptix_ox8`) Timestamp-Only Stratum Refresh:** Extracted `RecomputeTimestampDerivedState` (`pow_midstate`, `theta_c`, `pow_r0_base`) and called it from `PrepareJob`, Stratum fast-refresh, and `HashCpu`, fixing stale derived state on timestamp-only refreshes (regression test added).
-- **Parallax (`xhash`) `mining.set_extranonce` Stale-Share Drop:** Bumped `clean_epoch` on any `mining.set_extranonce` change (same-length or length-changing) and propagated it to the job snapshot while keeping non-clean notify valid (regression test added).
-- **NEB Error/VRAM Lifecycle & Worker Backoff:** Threw on digest-table build errors, freed stale `k=3` VRAM on fallback/downgrade, invalidated model cache properly on error, and added non-progressing worker backoff + bounded OOM retry.
-- **`DualStreamGate` Reset Race:** Added `MixEventGuard` + `ClearMixEventAndDrain` to clear `mix_start_event` and serialize primary worker reset against in-flight `WaitExternalEvent` calls (concurrency test added).
-- **Shutdown, TLS & API Defaults:** Moved `ShareVerifier::Stop` `threads_.clear()` / `started_=false` under `mu_`; failed closed when `SSL_CTX_set_min_proto_version != 1`; defaulted `MinerStatsSnapshot::version` to `kVersionStr`.
 
-### Verified Performance (Fresh `v1.0.3` RC, Locked `1350 / 810 MHz`, `250 W` PL, `SwPowerCap = 0`, `0` Register Spills)
-- **Tesla V100-PCIE-12GB (`80` SM):** `tenq` **`5.03 MH/s`** (`182.4 W`, `27.59 kH/s/W`, `1.86%` CPU) | `xhash` Ep85 **`80.97 MH/s`** (`168.7 W`, `0.480 MH/s/W`, `2.46%` CPU) | `neb` mainnet screen combined† **`962.95 MH/s`** (`4.2334 GH/s` raw, `190.7 W`, `5,049.55 kH/s/W`, `3.49%` CPU, `3,491.12 MiB` VRAM; `mainnet-noskip` `12.48 MH/s`, `mature` `2,417.89 MH/s`, `mature-noskip` `987.07 MH/s` synthetic stress, `dense` `7.90 MH/s` / `dense-1793b` `7.91 MH/s`) | `quantus` **`468.09 MH/s`** (`184.1 W`, `2.54 MH/s/W`, `2.59%` CPU; cool `34°C` single-run `469.41` wall / `469.57` GPU-only) | `proxima` aligned-504B **`4,203.00 MH/s`** (`149.5 W`, `28.11 MH/s/W`, `2.24%` CPU) / ordinary-369B **`3,008.30 MH/s`** (`165.8 W`, `18.14 MH/s/W`, `2.38%` CPU) | `qhash` **`1,758.24 MH/s`** (`159.5 W`, `11.02 MH/s/W`, `2.31%` CPU) | `cryptix_ox8` **`258.38 MH/s`** (`148.4 W`, `1.74 MH/s/W`, `2.30%` CPU) | `mca` **`12.67 kH/s`** (`162.5 W`, `78.0 H/s/W`) | `sha256d_csd` **`2,773.85 MH/s`** (`137.3 W`, `20.20 MH/s/W`, `2.31%` CPU).
-- **NVIDIA CMP 100-210 (`68` SM; NVML power caveat applies):** `tenq` **`4.82 MH/s`** (`171.0 W`, `28.19 kH/s/W`, `2.04%` CPU) | `xhash` Ep85 **`79.66 MH/s`** (`162.7 W`, `0.490 MH/s/W`, `2.58%` CPU) | `neb` mainnet screen combined† **`864.00 MH/s`** (`3.7984 GH/s` raw, `169.4 W`, `5,100.36 kH/s/W`, `3.44%` CPU, `3,491.12 MiB` VRAM; `mainnet-noskip` `10.67 MH/s`, `mature` `2,057.63 MH/s`, `mature-noskip` `900.18 MH/s` synthetic stress, `dense` `6.72 MH/s` / `dense-1793b` `6.75 MH/s`) | `quantus` **`398.60 MH/s`** (`157.2 W`, `2.54 MH/s/W`, `2.47%` CPU) | `proxima` aligned-504B **`3,597.40 MH/s`** (`131.0 W`, `27.46 MH/s/W`, `2.32%` CPU) / ordinary-369B **`2,547.20 MH/s`** (`139.3 W`, `18.29 MH/s/W`, `2.26%` CPU) | `qhash` **`1,495.31 MH/s`** (`136.2 W`, `10.98 MH/s/W`, `2.26%` CPU) | `cryptix_ox8` **`220.44 MH/s`** (`129.4 W`, `1.70 MH/s/W`, `2.23%` CPU) | `mca` **`10.85 kH/s`** (`141.3 W`, `76.8 H/s/W`) | `sha256d_csd` **`2,388.25 MH/s`** (`117.3 W`, `20.36 MH/s/W`, `2.23%` CPU).
-- **Dual Mining (`1350 / 810 MHz`, `--dual-ratio auto`, 8 Pairs):**
-  - **V100 (`80` SM):** `xhash+quantus` cool `auto` (`R=256`) **`134.13%`** (`73.48M` `-10.36%` + `208.54M`, `207.9 W`, `5.32%` CPU; cool fixed `R=256` `133.66%`; warm `76°C` HBM2 cutoff `R=64` `118.26%`) | `xhash+qhash` **`122.79%`** (`R=256`) | `xhash+proxima` **`119.05%`** (`R=256`) | `xhash+csd` **`117.96%`** (`R=256`) | `mca+csd` **`104.93%`** (`R=128`) | `mca+quantus` **`103.68%`** (`R=256`) | `mca+qhash` **`101.91%`** (`R=256`) | `mca+proxima` **`101.09%`** (`R=128`).
-  - **CMP 100-210 (`68` SM):** `xhash+quantus` **`129.87%`** (`R=256`, `69.47M` `-13.99%` + `173.13M`, `196.8 W`, `5.30%` CPU) | `xhash+qhash` **`117.97%`** (`R=256`) | `xhash+csd` **`114.48%`** (`R=256`) | `xhash+proxima` **`112.05%`** (`R=256`) | `mca+csd` **`105.92%`** (`R=256`) | `mca+quantus` **`103.97%`** (`R=64`) | `mca+qhash` **`101.32%`** (`R=256`) | `mca+proxima` **`100.67%`** (`R=256`).
-- † **`NEB_SPLIT_CLI_MISSING`:** Standalone Kepler (Slot 0) / TESS (Slot 1) `--bench` flags are not yet implemented; reported NEB figures are combined-ticket rates (`M0=3050/13404 22.75% L=2 1793B fmt=0/0/0/0 | M1=866/7089 12.22% L=3 2465B fmt=1/1/1/1 | P_joint=0.2275`).
+- **Cryptix:** a job update that changes only the timestamp no longer leaves the miner on out-of-date job data.
+- **Parallax (`xhash`):** any `mining.set_extranonce` change now restarts work, so old shares aren't sent.
+- **NEB:** table build errors are reported, unused table memory is freed, and a worker that makes no progress backs off.
+- **Dual mining:** fixed a race when the first coin's worker resets while the second is waiting on it.
+- **TLS:** the connection is refused if the minimum TLS version can't be set.
+- **Shutdown:** fixed a race while the share checker stops.
 
 ## [1.0.2] - 2026-12-26
 
@@ -106,6 +186,7 @@ Adds **Proxima (`proxima`, `PROX`)** and **Qubitcoin QHash (`qhash`, `QTC`)** fo
 - **`qhash` (`QTC`):** V100 **`1,748.87 MH/s`** (`137.6 W`, **`12.71 MH/s/W`**) | CMP 100-210 **`1,494.80 MH/s`** (`134.1 W`, **`11.15 MH/s/W`**).
 - **`cryptix_ox8` (`CPAY`):** V100 **`242.15 MH/s`** (`128.1 W`, **`1.89 MH/s/W`**, up from `238.68`) | CMP 100-210 **`207.22 MH/s`** (`124.1 W`, **`1.67 MH/s/W`**, up from `203.18`).
 - **Unchanged `1350 / 810 MHz` Baselines:** `tenq` (`4.95 / 4.74 MH/s`), `quantus` (`468.60 / 398.08 MH/s`), `mca` (`12.69 / 10.90 kH/s`), `sha256d_csd` (`2.75 / 2.35 GH/s`).
+- **Correction (2026-12-30):** The v1.0.1 V100 `proxima` aligned-504B power figure (`104.2 W`, `39.38 MH/s/W`) predated steady-state NVML polling; steady V100 power is `138.9 W` (`30.21 MH/s/W`), as recorded in v1.0.2.
 
 ## [1.0.0] - 2026-12-17
 
@@ -137,3 +218,8 @@ Initial `v1.0.0` release of **LooMiner** for **NVIDIA Volta (`sm_70`)** GPUs on 
 
 ### Planned (`v1.1+`)
 - Multi-architecture CUDA `12.8+` build (`sm_75`, `sm_80`, `sm_86`, `sm_89`, `sm_120`) alongside `proxima` (`PROX`) and `qhash` (`QTC`).
+
+[1.0.3]: https://github.com/HashSlingingSlasherNW/loominer/releases/tag/v1.0.3
+[1.0.2]: https://github.com/HashSlingingSlasherNW/loominer/releases/tag/v1.0.2
+[1.0.1]: https://github.com/HashSlingingSlasherNW/loominer/releases/tag/v1.0.1
+[1.0.0]: https://github.com/HashSlingingSlasherNW/loominer/releases/tag/v1.0.0

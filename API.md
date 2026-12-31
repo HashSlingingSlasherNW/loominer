@@ -24,11 +24,12 @@ Configure the bind address with `-b` / `--api-bind`:
 | :--- | :--- | :--- | :--- |
 | `GET` | `/` | `200 OK` | Full miner and per-GPU telemetry snapshot (`application/json`) |
 | `GET` | `/summary` | `200 OK` | Alias for `/` (identical JSON payload) |
+| `GET` | `/metrics` | `200 OK` | Prometheus text exposition (`text/plain; version=0.0.4; charset=utf-8`), zero extra NVML calls |
 | `GET` | any other path | `404 Not Found` | `{"error":"not found"}` |
 | non-`GET` | any path | `405 Method Not Allowed` | `{"error":"method not allowed"}` |
 | malformed / `> 2048 B` | any path | `400 Bad Request` | `{"error":"bad request"}` |
 
-All responses include `Content-Type: application/json`, `Cache-Control: no-store`, and `Connection: close`.
+JSON endpoints include `Content-Type: application/json`, and `/metrics` includes `Content-Type: text/plain; version=0.0.4; charset=utf-8`. All responses include `Cache-Control: no-store` and `Connection: close`.
 
 ---
 
@@ -42,7 +43,7 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
 | `hs_units` | `string` | Hashrate unit for `hs` (`"hs"`). |
 | `total_khs` | `number` | Aggregate rig hashrate in **kH/s** (`sum(hs) / 1000.0`). |
 | `ar` | `[uint, uint, uint]` | User share counters `[accepted, rejected, stale]`. Strictly tracks **user shares only** (dev-fee shares never modify `ar`). |
-| `algo` | `string` | Active algorithm identifier (`"mca"`, `"sha256d_csd"`, `"quantus"`, `"cryptix_ox8"`, `"tenq"`, `"proxima"`, `"qhash"`, `"xhash"`, `"neb"`). |
+| `algo` | `string` | Active algorithm identifier (`"mca"`, `"sha256d_csd"`, `"quantus"`, `"z0"`, `"cryptix_ox8"`, `"tenq"`, `"proxima"`, `"qhash"`, `"xhash"`, `"neb"`). |
 | `ver` | `string` | Miner version string (`"loominer-1.0.3"`). |
 | `uptime` | `uint` | Miner uptime in seconds. |
 | `active` | `boolean` | `true` if at least one GPU worker is actively hashing. |
@@ -95,6 +96,12 @@ All responses include `Content-Type: application/json`, `Cache-Control: no-store
 | `dual_ratio` | `uint` | **Dual-mode only:** active dual ratio (`0..256`). |
 | `dual_thermal_throttled` | `boolean` | **Dual-mode only:** `true` when secondary lane is throttled by soft thermal guard. |
 | `dual_auto_tuning` | `boolean` | **Dual-mode only:** `true` while `DualAutoTuner` is probing/confirming ratio. |
+| `oc_managed` | `boolean` | **Additive:** `true` if LooMiner owns at least one NVML OC domain on this GPU. |
+| `oc_status` | `string` | **Additive:** OC state (`"unmanaged"`, `"applied"`, `"dry_run"`, `"disabled"`, `"permission_denied"`, `"restored"`, `"safe_floor"`, `"error"`). |
+| `core_offset_mhz` | `int` | **Additive:** cached GPU core clock VF offset in MHz (`0` if unset/unavailable). |
+| `mem_offset_mhz` | `int` | **Additive:** cached GPU memory clock offset in MHz (`0` if unset/unavailable). |
+| `power_limit_w` | `int` | **Additive:** cached GPU power limit in watts (`0` if unset/unavailable). |
+| `uv_margin_mhz` | `int \| null` | **Additive:** Volta undervolt margin `M_uv = (stock_max + core_off) - lgc` when locked clock is active (`null` otherwise). |
 
 ---
 
