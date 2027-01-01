@@ -137,7 +137,7 @@ Give LooMiner the pool's CA certificate:
 | **NVIDIA driver** | 550.54.14 or newer recommended, 525.60.13 minimum |
 | **GPU memory** | Tenrai uses about `4.6 GiB` per GPU (`2 GiB+` epoch dataset + pre-build buffers); NEB uses `~3.92 GiB` (`4,012.49 MiB`, reserving up to 15% headroom on default sync `k=3` digest tables; `184.78 MiB` Kepler Slot 0, `3,842.91 MiB` TESS Slot 1; cap with `--neb-table-gb GB`, `0` disables `k=3`) and needs the mainnet [`neb-datasets.bin`](https://github.com/SilasEigen/neb/releases/download/v1.2.0/neb-datasets.bin) file (`16.1 MiB`, read-only, SHA-256 `57e22a4b8aacecb2ebae62f76307ddccb04198ed5c4ba15c1dee90ca7a7c2174`); Parallax uses `~1.7 GiB` DAG + `8 MiB`/epoch |
 
-You don't need the CUDA toolkit or a separate OpenSSL. LooMiner targets NVIDIA `sm_70`–`sm_120` with Volta (`sm_70`) as the primary optimization focus.
+You don't need the CUDA toolkit or a separate OpenSSL. This release runs on Volta (sm_70) only. Turing through Blackwell support is planned for v1.1.0+.
 
 ## Benchmarks
 
